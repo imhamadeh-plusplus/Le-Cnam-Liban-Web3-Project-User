@@ -1,5 +1,4 @@
 /** biome-ignore-all assist/source/organizeImports: <ignoring extension> */
-/** biome-ignore-all lint/performance/noImgElement: <ignoring extension> */
 import { Suspense } from "react";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
@@ -10,7 +9,9 @@ import { Sidebar } from "@/components/Sidebar";
 import { Navbar } from "@/components/Navbar";
 import { EditProfileForm } from "@/components/Edit-profile-form";
 import { VideoCard } from "@/components/Video-card";
-import { PlusIcon, UserPlusIcon } from "@phosphor-icons/react/dist/ssr";
+import { AvatarUploader, BannerUploader } from "@/components/AvatarUploader";
+import { PlusIcon } from "@phosphor-icons/react/dist/ssr";
+import { SubscribeButton } from "@/components/Subscribe-button";
 
 async function HandleChannelContent({
   params,
@@ -26,63 +27,77 @@ async function HandleChannelContent({
 
   const username = decoded.slice(1).toLowerCase();
 
-  const profileUser = await prisma.user.findUnique({
-    where: { username },
-    include: {
-      videos: { orderBy: { createdAt: "desc" } },
-    },
-  });
+  const [profileUser, session] = await Promise.all([
+    prisma.user.findUnique({
+      where: { username },
+      include: {
+        videos: { orderBy: { createdAt: "desc" } },
+        _count: { select: { subscribers: true } },
+      },
+    }),
+    auth.api.getSession({
+      headers: await headers(),
+    }),
+  ]);
 
   if (!profileUser) {
     notFound();
   }
 
-  const session = await auth.api.getSession({
-    headers: await headers(),
-  });
-
   const isOwner = session?.user.id === profileUser.id;
+
+  const existingSub =
+    session && !isOwner
+      ? await prisma.subscription.findUnique({
+          where: {
+            subscriberId_channelId: {
+              subscriberId: session.user.id,
+              channelId: profileUser.id,
+            },
+          },
+          select: { id: true },
+        })
+      : null;
+
+  const isSubscribed = Boolean(existingSub);
 
   return (
     <main className="flex-1">
-      {profileUser.banner ? (
-        <img
-          src={profileUser.banner}
-          alt={`${profileUser.name} banner`}
-          className="h-36 w-full object-cover border-b border-zinc-800"
-        />
-      ) : (
-        <div className="h-36 w-full border-b border-zinc-800 bg-linear-to-r from-zinc-900 via-emerald-950/30 to-zinc-900" />
-      )}
+      <BannerUploader
+        currentBanner={profileUser.banner}
+        name={profileUser.name}
+        isOwner={isOwner}
+      />
 
       <div className="mx-auto max-w-6xl px-6 pb-6 border-b border-zinc-800">
-        <div className="-mt-12 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div className="flex items-end gap-4">
-            {profileUser.image ? (
-              <img
-                src={profileUser.image}
-                alt={profileUser.name}
-                className="h-24 w-24 shrink-0 rounded-full border-4 border-black object-cover"
+        <div className="flex flex-col gap-4 pt-4 sm:flex-row sm:items-start sm:justify-between">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
+            <div className="relative z-10 -mt-16 shrink-0">
+              <AvatarUploader
+                currentImage={profileUser.image}
+                name={profileUser.name}
+                isOwner={isOwner}
               />
-            ) : (
-              <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-full border-4 border-black bg-emerald-500 text-3xl font-extrabold text-black">
-                {profileUser.name.charAt(0).toUpperCase()}
-              </div>
-            )}
+            </div>
 
-            <div className="pb-1">
+            <div className="min-w-0">
               <h1 className="text-2xl font-extrabold tracking-tight text-white">
                 {profileUser.name}
               </h1>
-              <p className="text-xs text-zinc-400">
-                @{profileUser.username} • {profileUser.videos.length}{" "}
+              <p className="mt-0.5 text-xs text-zinc-400">
+                @{profileUser.username} •{" "}
+                {profileUser._count.subscribers.toLocaleString()}{" "}
+                {profileUser._count.subscribers === 1
+                  ? "subscriber"
+                  : "subscribers"}{" "}
+                • {profileUser.videos.length}{" "}
                 {profileUser.videos.length === 1 ? "video" : "videos"} • Joined{" "}
                 {profileUser.createdAt.toLocaleDateString()}
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 shrink-0">
             {isOwner ? (
               <>
                 <EditProfileForm
@@ -98,13 +113,12 @@ async function HandleChannelContent({
                 </Link>
               </>
             ) : (
-              <button
-                type="button"
-                className="flex items-center gap-2 rounded-full bg-white px-5 py-2 text-sm font-bold text-black hover:bg-zinc-200 transition-colors"
-              >
-                <UserPlusIcon size={16} weight="bold" />
-                <span>Subscribe</span>
-              </button>
+              <SubscribeButton
+                channelId={profileUser.id}
+                initialSubscribed={isSubscribed}
+                initialCount={profileUser._count.subscribers}
+                isLoggedIn={Boolean(session)}
+              />
             )}
           </div>
         </div>
@@ -132,15 +146,7 @@ async function HandleChannelContent({
             {profileUser.videos.map((video) => (
               <VideoCard
                 key={video.id}
-                video={{
-                  id: video.id,
-                  title: video.title,
-                  channelName: profileUser.name,
-                  views: "0 views",
-                  uploadedAt: video.createdAt.toLocaleDateString(),
-                  duration: "00:00",
-                  thumbnailColor: "bg-zinc-900",
-                }}
+                video={{ ...video, user: profileUser }}
               />
             ))}
           </div>
