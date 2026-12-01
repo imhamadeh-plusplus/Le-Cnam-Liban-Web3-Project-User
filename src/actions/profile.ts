@@ -22,7 +22,7 @@ export async function updateProfileAction(formData: FormData) {
     return { error: "Channel name cannot be empty." };
   }
 
-  await prisma.user.update({
+  const updated = await prisma.user.update({
     where: { id: session.user.id },
     data: {
       name,
@@ -30,8 +30,54 @@ export async function updateProfileAction(formData: FormData) {
     },
   });
 
-  revalidatePath(`/channel/${session.user.id}`);
-  revalidatePath("/");
+  if (updated.username) {
+    revalidatePath(`/@${updated.username}`);
+  }
+  revalidatePath("/", "layout");
+
+  return { success: true };
+}
+
+export async function updateAvatarAction(imageUrl: string) {
+  const session = await auth.api.getSession({
+    headers: await headers(),
+  });
+
+  if (!session) {
+    return { error: "You must be logged in to update your avatar." };
+  }
+
+  const updated = await prisma.user.update({
+    where: { id: session.user.id },
+    data: { image: imageUrl },
+  });
+
+  if (updated.username) {
+    revalidatePath(`/@${updated.username}`);
+  }
+  revalidatePath("/", "layout");
+
+  return { success: true };
+}
+
+export async function updateBannerAction(bannerUrl: string) {
+  const session = await auth.api.getSession({
+    headers: await headers(),
+  });
+
+  if (!session) {
+    return { error: "You must be logged in to update your banner." };
+  }
+
+  const updated = await prisma.user.update({
+    where: { id: session.user.id },
+    data: { banner: bannerUrl },
+  });
+
+  if (updated.username) {
+    revalidatePath(`/@${updated.username}`);
+  }
+  revalidatePath("/", "layout");
 
   return { success: true };
 }
