@@ -5,8 +5,6 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { Sidebar } from "@/components/Sidebar";
-import { Navbar } from "@/components/Navbar";
 import { EditProfileForm } from "@/components/Edit-profile-form";
 import { VideoCard } from "@/components/Video-card";
 import { AvatarUploader, BannerUploader } from "@/components/AvatarUploader";
@@ -90,7 +88,7 @@ async function HandleChannelContent({
                 {profileUser._count.subscribers === 1
                   ? "subscriber"
                   : "subscribers"}{" "}
-                • {profileUser.videos.length}{" "}
+                - {profileUser.videos.length}{" "}
                 {profileUser.videos.length === 1 ? "video" : "videos"} • Joined{" "}
                 {profileUser.createdAt.toLocaleDateString()}
               </p>
@@ -162,25 +160,12 @@ export default function HandleChannelPage({
   params: Promise<{ handle: string }>;
 }) {
   return (
-    <div className="flex min-h-screen w-full bg-black text-zinc-100 font-sans">
-      <Suspense
-        fallback={
-          <aside className="w-64 shrink-0 border-r border-zinc-800 bg-black h-screen" />
-        }
-      >
-        <Sidebar />
-      </Suspense>
-
-      <div className="flex flex-1 flex-col min-w-0">
-        <Navbar />
-        <Suspense
-          fallback={
-            <div className="p-6 text-sm text-zinc-400">Loading channel...</div>
-          }
-        >
-          <HandleChannelContent params={params} />
-        </Suspense>
-      </div>
-    </div>
+    <Suspense
+      fallback={
+        <div className="p-6 text-sm text-zinc-400">Loading channel...</div>
+      }
+    >
+      <HandleChannelContent params={params} />
+    </Suspense>
   );
 }

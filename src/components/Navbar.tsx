@@ -7,6 +7,7 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { SignOutButton } from "@/components/Sign-out-btn";
 import { SearchBar } from "@/components/Search-bar";
+import { NavbarLeft } from "@/components/Navbar-left";
 import { PlusIcon } from "@phosphor-icons/react/dist/ssr";
 
 async function NavbarAuth() {
@@ -23,7 +24,7 @@ async function NavbarAuth() {
     const channelHref = dbUser?.username ? `/@${dbUser.username}` : "/channel";
 
     return (
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-3 shrink-0">
         <Link
           href={channelHref}
           className="flex items-center gap-2 rounded-full border border-zinc-800 bg-zinc-900/80 px-3 py-1.5 text-sm font-medium text-zinc-100 hover:bg-zinc-800 transition-colors"
@@ -56,7 +57,7 @@ async function NavbarAuth() {
   }
 
   return (
-    <div className="flex items-center gap-2.5">
+    <div className="flex items-center gap-2.5 shrink-0">
       <Link
         href="/login"
         className="rounded-full border border-zinc-700 px-4 py-1.5 text-sm font-semibold text-zinc-100 hover:bg-zinc-900 transition-colors"
@@ -75,8 +76,10 @@ async function NavbarAuth() {
 
 export function Navbar() {
   return (
-    <header className="sticky top-0 z-30 flex h-16 w-full items-center justify-between gap-4 border-b border-zinc-800 bg-black/80 px-6 backdrop-blur-md">
-      <div className="flex-1 max-w-xl">
+    <header className="sticky top-0 z-40 flex h-16 w-full items-center justify-between gap-4 border-b border-zinc-800 bg-black/90 px-4 backdrop-blur-md">
+      <NavbarLeft />
+
+      <div className="flex-1 max-w-xl mx-auto">
         <Suspense
           fallback={
             <div className="h-9.5 w-full rounded-full border border-zinc-800 bg-zinc-900" />
@@ -85,6 +88,7 @@ export function Navbar() {
           <SearchBar />
         </Suspense>
       </div>
+
       <Suspense
         fallback={
           <div className="h-8 w-24 animate-pulse rounded-full bg-zinc-900" />

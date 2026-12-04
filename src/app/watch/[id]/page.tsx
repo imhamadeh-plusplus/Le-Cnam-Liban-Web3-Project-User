@@ -6,7 +6,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeftIcon } from "@phosphor-icons/react/dist/ssr";
-import { Navbar } from "@/components/Navbar";
 import { VideoCard } from "@/components/Video-card";
 import { SubscribeButton } from "@/components/Subscribe-button";
 import { VideoPlayer } from "@/components/VideoPlayer";
@@ -145,9 +144,7 @@ async function WatchContent({ params }: WatchPageProps) {
         </Link>
       </div>
 
-      {/* Desktop: Left column = Main Video + Details + Comments, Right column = Suggested/All Videos */}
       <div className="grid grid-cols-1 gap-6 md:grid-cols-[minmax(0,1fr)_280px] lg:grid-cols-[minmax(0,1fr)_310px] items-start">
-        {/* Left Column: Main Video Player, Channel, Description, Likes & Comments */}
         <div className="min-w-0 w-full">
           <div className="relative aspect-video w-full overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950">
             <VideoPlayer
@@ -236,7 +233,6 @@ async function WatchContent({ params }: WatchPageProps) {
           </div>
         </div>
 
-        {/* Right Column: Suggested / All Videos */}
         <aside className="min-w-0 w-full">
           <h2 className="mb-4 text-sm font-bold text-zinc-200">
             All Videos ({relatedVideos.length})
@@ -261,17 +257,12 @@ async function WatchContent({ params }: WatchPageProps) {
 
 export default function WatchPage({ params }: WatchPageProps) {
   return (
-    <div className="flex min-h-screen w-full bg-black text-zinc-100 font-sans">
-      <div className="flex flex-1 flex-col min-w-0">
-        <Navbar />
-        <Suspense
-          fallback={
-            <div className="p-6 text-sm text-zinc-400">Loading video...</div>
-          }
-        >
-          <WatchContent params={params} />
-        </Suspense>
-      </div>
-    </div>
+    <Suspense
+      fallback={
+        <div className="p-6 text-sm text-zinc-400">Loading video...</div>
+      }
+    >
+      <WatchContent params={params} />
+    </Suspense>
   );
 }

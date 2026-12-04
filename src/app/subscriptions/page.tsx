@@ -11,8 +11,6 @@ import {
 } from "@phosphor-icons/react/dist/ssr";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { Sidebar } from "@/components/Sidebar";
-import { Navbar } from "@/components/Navbar";
 import { VideoCard } from "@/components/Video-card";
 
 interface SubscriptionsPageProps {
@@ -120,7 +118,6 @@ async function SubscriptionsContent({ searchParams }: SubscriptionsPageProps) {
 
   return (
     <main className="flex-1 p-6 space-y-6">
-      {/* Subscribed Channels Filter Strip */}
       <div className="border-b border-zinc-800 pb-5">
         <div className="mb-3 flex items-center justify-between">
           <h1 className="text-lg font-bold text-white">
@@ -188,7 +185,6 @@ async function SubscriptionsContent({ searchParams }: SubscriptionsPageProps) {
         </div>
       </div>
 
-      {/* Video Feed */}
       {videos.length === 0 ? (
         <div className="rounded-xl border border-dashed border-zinc-800 py-16 text-center">
           <p className="text-sm font-medium text-zinc-300">
@@ -212,27 +208,14 @@ export default function SubscriptionsPage({
   searchParams,
 }: SubscriptionsPageProps) {
   return (
-    <div className="flex min-h-screen w-full bg-black text-zinc-100 font-sans">
-      <Suspense
-        fallback={
-          <aside className="h-screen w-64 shrink-0 border-r border-zinc-800 bg-black" />
-        }
-      >
-        <Sidebar />
-      </Suspense>
-
-      <div className="flex flex-1 flex-col min-w-0">
-        <Navbar />
-        <Suspense
-          fallback={
-            <div className="p-6 text-sm text-zinc-400">
-              Loading subscriptions...
-            </div>
-          }
-        >
-          <SubscriptionsContent searchParams={searchParams} />
-        </Suspense>
-      </div>
-    </div>
+    <Suspense
+      fallback={
+        <div className="p-6 text-sm text-zinc-400">
+          Loading subscriptions...
+        </div>
+      }
+    >
+      <SubscriptionsContent searchParams={searchParams} />
+    </Suspense>
   );
 }

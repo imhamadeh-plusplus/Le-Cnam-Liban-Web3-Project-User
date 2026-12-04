@@ -1,19 +1,25 @@
 /** biome-ignore-all assist/source/organizeImports: <ignoring extension> */
+/** biome-ignore-all lint/correctness/noComponentHookFactories: <ignoring extension> */
+/** biome-ignore-all lint/a11y/noStaticElementInteractions: <ignoring extension> */
+/** biome-ignore-all lint/a11y/useKeyWithClickEvents: <ignoring extension> */
+/** biome-ignore-all assist/source/organizeImports: <ignoring extension> */
 "use client";
 
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import {
   ClockCounterClockwiseIcon,
   CompassIcon,
+  FilmStripIcon,
   HouseIcon,
+  ListIcon,
   PlusIcon,
   ThumbsUpIcon,
   UserCircleIcon,
   UsersThreeIcon,
   VideoCameraIcon,
 } from "@phosphor-icons/react";
+import { useSidebar } from "./Sidebar-context";
 
 export interface SidebarChannel {
   id: string;
@@ -31,6 +37,7 @@ interface SidebarClientProps {
 
 const mainNav = [
   { label: "Home", href: "/", icon: HouseIcon },
+  { label: "Shorts", href: "/shorts", icon: FilmStripIcon },
   { label: "Explore", href: "/explore", icon: CompassIcon },
   { label: "Subscriptions", href: "/subscriptions", icon: UsersThreeIcon },
 ];
@@ -40,7 +47,20 @@ export function SidebarClient({
   subscriptions,
   isLoggedIn,
 }: SidebarClientProps) {
-  const pathname = usePathname();
+  const {
+    pathname,
+    isCollapsed,
+    isDrawerOpen,
+    isWatchPage,
+    isAuthPage,
+    closeDrawer,
+    toggleSidebar,
+  } = useSidebar();
+
+  if (isAuthPage) {
+    return null;
+  }
+
   const channelHref = username ? `/@${username}` : "/channel";
 
   const libraryNav = [
@@ -50,17 +70,16 @@ export function SidebarClient({
     { label: "History", href: "/history", icon: ClockCounterClockwiseIcon },
   ];
 
-  return (
-    <aside className="w-64 shrink-0 border-r border-zinc-800 bg-black text-zinc-100 h-screen sticky top-0 flex flex-col justify-between px-3 py-4 overflow-y-auto [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-track]:bg-zinc-950 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-zinc-700 hover:[&::-webkit-scrollbar-thumb]:bg-zinc-600">
-      <div className="space-y-5">
-        <Link
-          href="/"
-          className="flex items-center gap-2.5 px-3 py-2 text-xl font-extrabold tracking-tight"
-        >
-          <span className="h-3 w-3 rounded-full bg-emerald-500" />
-          <span>UsTube</span>
-        </Link>
+  const miniNav = [
+    { label: "Home", href: "/", icon: HouseIcon },
+    { label: "Shorts", href: "/shorts", icon: FilmStripIcon },
+    { label: "Subscriptions", href: "/subscriptions", icon: UsersThreeIcon },
+    { label: "You", href: channelHref, icon: UserCircleIcon },
+  ];
 
+  const FullSidebarContent = () => (
+    <>
+      <div className="space-y-5">
         <nav className="space-y-1">
           {mainNav.map((item) => {
             const Icon = item.icon;
@@ -70,6 +89,7 @@ export function SidebarClient({
               <Link
                 key={item.href}
                 href={item.href}
+                onClick={closeDrawer}
                 className={`flex items-center gap-4 px-4 py-2.5 rounded-full text-[15px] transition-colors ${
                   isActive
                     ? "font-bold text-white bg-zinc-900"
@@ -89,6 +109,7 @@ export function SidebarClient({
           <div className="px-4 flex items-center justify-between">
             <Link
               href="/subscriptions"
+              onClick={closeDrawer}
               className="text-xs font-semibold uppercase tracking-wider text-zinc-500 hover:text-zinc-300 transition-colors"
             >
               Subscriptions
@@ -104,6 +125,7 @@ export function SidebarClient({
             <p className="px-4 py-1 text-xs text-zinc-500">
               <Link
                 href="/login"
+                onClick={closeDrawer}
                 className="text-emerald-400 hover:underline font-medium"
               >
                 Sign in
@@ -126,6 +148,7 @@ export function SidebarClient({
                   <Link
                     key={sub.id}
                     href={subHref}
+                    onClick={closeDrawer}
                     className={`flex items-center justify-between px-4 py-2 rounded-full text-sm transition-colors ${
                       isSubActive
                         ? "bg-zinc-900 font-semibold text-white"
@@ -165,9 +188,13 @@ export function SidebarClient({
         <div className="border-t border-zinc-800/80" />
 
         <div className="space-y-1">
-          <span className="px-4 text-xs font-semibold uppercase tracking-wider text-zinc-500">
+          <Link
+            href={channelHref}
+            onClick={closeDrawer}
+            className="block px-4 text-xs font-semibold uppercase tracking-wider text-zinc-500 hover:text-zinc-300 transition-colors"
+          >
             You
-          </span>
+          </Link>
 
           {libraryNav.map((item) => {
             const Icon = item.icon;
@@ -177,6 +204,7 @@ export function SidebarClient({
               <Link
                 key={item.href}
                 href={item.href}
+                onClick={closeDrawer}
                 className={`flex items-center gap-4 px-4 py-2.5 rounded-full text-[15px] transition-colors ${
                   isActive
                     ? "font-bold text-white bg-zinc-900"
@@ -194,12 +222,80 @@ export function SidebarClient({
       <div className="pt-4">
         <Link
           href="/upload"
+          onClick={closeDrawer}
           className="flex items-center justify-center gap-2 w-full py-3 px-4 rounded-full bg-white text-black font-bold text-sm hover:bg-zinc-200 transition-colors"
         >
           <PlusIcon size={18} weight="bold" />
           <span>Upload Video</span>
         </Link>
       </div>
-    </aside>
+    </>
+  );
+
+  return (
+    <>
+      {/* 1. Floating Overlay Drawer (used on /watch) */}
+      {isDrawerOpen && (
+        <div className="fixed inset-0 z-50 flex">
+          <div
+            onClick={closeDrawer}
+            className="fixed inset-0 bg-black/70 backdrop-blur-xs"
+          />
+          <aside className="relative z-10 flex h-full w-64 flex-col justify-between border-r border-zinc-800 bg-black px-3 py-4 text-zinc-100 overflow-y-auto">
+            <div className="mb-4 flex items-center gap-3 px-1">
+              <button
+                type="button"
+                onClick={toggleSidebar}
+                aria-label="Close sidebar"
+                className="flex h-10 w-10 items-center justify-center rounded-full text-zinc-300 hover:bg-zinc-900 hover:text-white"
+              >
+                <ListIcon size={22} weight="bold" />
+              </button>
+              <Link href="/" onClick={closeDrawer} className="flex items-center">
+                <Image
+                  src="/Watchly Chrome Logo on Green.png"
+                  alt="Watchly"
+                  width={130}
+                  height={36}
+                  className="h-8 w-auto object-contain"
+                />
+              </Link>
+            </div>
+            <FullSidebarContent />
+          </aside>
+        </div>
+      )}
+
+      {/* 2. On /watch pages: hidden until drawer opens */}
+      {isWatchPage ? null : isCollapsed ? (
+        /* 3. Mini Icon Rail */
+        <aside className="flex w-18 shrink-0 border-r border-zinc-800 bg-black text-zinc-100 h-[calc(100vh-4rem)] sticky top-16 flex-col items-center py-3 gap-1">
+          {miniNav.map((item) => {
+            const Icon = item.icon;
+            const isActive = pathname === item.href;
+
+            return (
+              <Link
+                key={item.label}
+                href={item.href}
+                className={`flex w-16 flex-col items-center justify-center gap-1 rounded-xl py-3 text-[10px] transition-colors ${
+                  isActive
+                    ? "bg-zinc-900 font-semibold text-white"
+                    : "text-zinc-400 hover:bg-zinc-900/70 hover:text-zinc-100"
+                }`}
+              >
+                <Icon size={22} weight={isActive ? "fill" : "regular"} />
+                <span className="truncate max-w-full px-1">{item.label}</span>
+              </Link>
+            );
+          })}
+        </aside>
+      ) : (
+        /* 4. Expanded Desktop Sidebar */
+        <aside className="flex w-64 shrink-0 border-r border-zinc-800 bg-black text-zinc-100 h-[calc(100vh-4rem)] sticky top-16 flex-col justify-between px-3 py-4 overflow-y-auto [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-track]:bg-zinc-950 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-zinc-700 hover:[&::-webkit-scrollbar-thumb]:bg-zinc-600">
+          <FullSidebarContent />
+        </aside>
+      )}
+    </>
   );
 }

@@ -4,8 +4,6 @@ import { headers } from "next/headers";
 import Link from "next/link";
 import { ArrowLeftIcon, LockSimpleIcon } from "@phosphor-icons/react/dist/ssr";
 import { auth } from "@/lib/auth";
-import { Sidebar } from "@/components/Sidebar";
-import { Navbar } from "@/components/Navbar";
 import VideoUploadForm from "@/components/VideoUploadForm";
 
 async function UploadContent() {
@@ -70,25 +68,12 @@ async function UploadContent() {
 
 export default function UploadPage() {
   return (
-    <div className="flex min-h-screen w-full bg-black text-zinc-100 font-sans">
-      <Suspense
-        fallback={
-          <aside className="h-screen w-64 shrink-0 border-r border-zinc-800 bg-black" />
-        }
-      >
-        <Sidebar />
-      </Suspense>
-
-      <div className="flex flex-1 flex-col min-w-0">
-        <Navbar />
-        <Suspense
-          fallback={
-            <div className="p-6 text-sm text-zinc-400">Loading studio...</div>
-          }
-        >
-          <UploadContent />
-        </Suspense>
-      </div>
-    </div>
+    <Suspense
+      fallback={
+        <div className="p-6 text-sm text-zinc-400">Loading studio...</div>
+      }
+    >
+      <UploadContent />
+    </Suspense>
   );
 }

@@ -6,9 +6,9 @@
 
 import { useState, FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 import Link from "next/link";
 import {
-  Play,
   WarningCircle,
   Eye,
   EyeSlash,
@@ -61,24 +61,33 @@ export default function SignUpPage() {
   }
 
   return (
-    <main className="min-h-[calc(100vh-4rem)] flex items-center justify-center bg-zinc-50 dark:bg-zinc-950 px-4 py-12">
-      <div className="w-full max-w-md bg-white dark:bg-zinc-900 border border-zinc-900 rounded-2xl shadow-xl shadow-zinc-200/50 dark:shadow-none p-8 space-y-6">
-        <div className="text-center space-y-2">
-          <div className="mx-auto w-12 h-12 rounded-xl bg-red-600 flex items-center justify-center shadow-md shadow-red-600/20">
-            <Play weight="fill" className="w-6 h-6 text-white ml-0.5" />
+    <main className="min-h-screen flex items-center justify-center bg-black px-4 py-12">
+      <div className="w-full max-w-md bg-zinc-950 border border-zinc-800 rounded-2xl p-8 space-y-6">
+        <div className="text-center space-y-3">
+          <Link href="/" className="inline-flex justify-center">
+            <Image
+              src="/Watchly Chrome Logo on Green.png"
+              alt="Watchly"
+              width={160}
+              height={44}
+              priority
+              className="h-10 w-auto object-contain"
+            />
+          </Link>
+          <div className="space-y-1">
+            <h1 className="text-2xl font-bold tracking-tight text-zinc-100">
+              Create your account
+            </h1>
+            <p className="text-sm text-zinc-400">
+              Join Watchly to start your channel, upload videos, and subscribe
+            </p>
           </div>
-          <h1 className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50">
-            Create your account
-          </h1>
-          <p className="text-sm text-zinc-500 dark:text-zinc-400">
-            Join to start your channel, upload videos, and subscribe
-          </p>
         </div>
 
         {error && (
           <div
             role="alert"
-            className="flex items-center gap-2.5 rounded-xl bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-900/50 px-4 py-3 text-sm text-red-600 dark:text-red-400"
+            className="flex items-center gap-2.5 rounded-xl bg-red-950/50 border border-red-900/50 px-4 py-3 text-sm text-red-400"
           >
             <WarningCircle weight="bold" className="w-4 h-4 shrink-0" />
             <span>{error}</span>
@@ -89,7 +98,7 @@ export default function SignUpPage() {
           <div className="space-y-1.5">
             <label
               htmlFor="username"
-              className="block text-sm font-medium text-zinc-700 dark:text-zinc-300"
+              className="block text-sm font-medium text-zinc-300"
             >
               Username
             </label>
@@ -98,12 +107,12 @@ export default function SignUpPage() {
               type="text"
               required
               autoComplete="username"
-              placeholder="e.g. @unique"
+              placeholder="e.g. sero"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
-              className="w-full rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-3.5 py-2.5 text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:border-red-600 focus:outline-none focus:ring-2 focus:ring-red-600/20 transition"
+              className="w-full rounded-xl border border-zinc-800 bg-black px-3.5 py-2.5 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-zinc-400 focus:outline-none focus:ring-2 focus:ring-white/10 transition"
             />
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
+            <p className="text-xs text-zinc-500">
               At least 3 characters using letters, numbers, or underscores.
             </p>
           </div>
@@ -111,7 +120,7 @@ export default function SignUpPage() {
           <div className="space-y-1.5">
             <label
               htmlFor="email"
-              className="block text-sm font-medium text-zinc-700 dark:text-zinc-300"
+              className="block text-sm font-medium text-zinc-300"
             >
               Email
             </label>
@@ -123,14 +132,14 @@ export default function SignUpPage() {
               placeholder="you@example.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-3.5 py-2.5 text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:border-red-600 focus:outline-none focus:ring-2 focus:ring-red-600/20 transition"
+              className="w-full rounded-xl border border-zinc-800 bg-black px-3.5 py-2.5 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-zinc-400 focus:outline-none focus:ring-2 focus:ring-white/10 transition"
             />
           </div>
 
           <div className="space-y-1.5">
             <label
               htmlFor="password"
-              className="block text-sm font-medium text-zinc-700 dark:text-zinc-300"
+              className="block text-sm font-medium text-zinc-300"
             >
               Password
             </label>
@@ -144,13 +153,13 @@ export default function SignUpPage() {
                 placeholder="At least 8 characters"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 pl-3.5 pr-10 py-2.5 text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:border-red-600 focus:outline-none focus:ring-2 focus:ring-red-600/20 transition"
+                className="w-full rounded-xl border border-zinc-800 bg-black pl-3.5 pr-10 py-2.5 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-zinc-400 focus:outline-none focus:ring-2 focus:ring-white/10 transition"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword((prev) => !prev)}
                 aria-label={showPassword ? "Hide password" : "Show password"}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200 transition cursor-pointer"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-200 transition cursor-pointer"
               >
                 {showPassword ? (
                   <EyeSlash className="w-4 h-4" />
@@ -164,19 +173,19 @@ export default function SignUpPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full mt-2 flex items-center justify-center gap-2 rounded-xl bg-red-600 hover:bg-red-700 active:scale-[0.99] text-white font-medium text-sm py-2.5 px-4 shadow-sm shadow-red-600/20 disabled:opacity-50 disabled:pointer-events-none transition cursor-pointer"
+            className="w-full mt-2 flex items-center justify-center gap-2 rounded-full bg-white hover:bg-zinc-200 active:scale-[0.99] text-black font-bold text-sm py-2.5 px-4 disabled:opacity-50 disabled:pointer-events-none transition cursor-pointer"
           >
             {loading && <CircleNotch className="w-4 h-4 animate-spin" />}
             {loading ? "Creating account..." : "Create Account"}
           </button>
         </form>
 
-        <div className="pt-2 border-t border-zinc-100 dark:border-zinc-800 text-center">
-          <p className="text-sm text-zinc-600 dark:text-zinc-400">
+        <div className="pt-4 border-t border-zinc-800/80 text-center">
+          <p className="text-sm text-zinc-400">
             Already have an account?{" "}
             <Link
               href="/login"
-              className="font-semibold text-red-600 hover:text-red-500 dark:text-red-500 dark:hover:text-red-400 transition"
+              className="font-semibold text-white hover:underline transition"
             >
               Log in
             </Link>

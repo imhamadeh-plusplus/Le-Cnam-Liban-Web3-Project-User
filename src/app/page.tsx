@@ -2,8 +2,6 @@
 /** biome-ignore-all assist/source/organizeImports: <ignoring extension> */
 import { Suspense } from "react";
 import { headers } from "next/headers";
-import { Sidebar } from "@/components/Sidebar";
-import { Navbar } from "@/components/Navbar";
 import { VideoCard } from "@/components/Video-card";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -75,25 +73,12 @@ async function HomeFeed() {
 
 export default function Home() {
   return (
-    <div className="flex min-h-screen w-full bg-black text-zinc-100 font-sans">
-      <Suspense
-        fallback={
-          <aside className="h-screen w-64 shrink-0 border-r border-zinc-800 bg-black" />
-        }
-      >
-        <Sidebar />
-      </Suspense>
-
-      <div className="flex flex-1 flex-col min-w-0">
-        <Navbar />
-        <Suspense
-          fallback={
-            <div className="p-6 text-sm text-zinc-400">Loading videos...</div>
-          }
-        >
-          <HomeFeed />
-        </Suspense>
-      </div>
-    </div>
+    <Suspense
+      fallback={
+        <div className="p-6 text-sm text-zinc-400">Loading videos...</div>
+      }
+    >
+      <HomeFeed />
+    </Suspense>
   );
 }

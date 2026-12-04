@@ -1,0 +1,94 @@
+/** biome-ignore-all assist/source/organizeImports: <ignore extension> */
+"use client";
+
+import {
+  createContext,
+  Suspense,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+  type ReactNode,
+} from "react";
+import { usePathname } from "next/navigation";
+
+interface SidebarContextValue {
+  pathname: string;
+  isCollapsed: boolean;
+  isDrawerOpen: boolean;
+  isWatchPage: boolean;
+  isAuthPage: boolean;
+  toggleSidebar: () => void;
+  closeDrawer: () => void;
+}
+
+const SidebarContext = createContext<SidebarContextValue>({
+  pathname: "/",
+  isCollapsed: false,
+  isDrawerOpen: false,
+  isWatchPage: false,
+  isAuthPage: false,
+  toggleSidebar: () => {},
+  closeDrawer: () => {},
+});
+
+function PathnameWatcher({
+  onPathChange,
+}: {
+  onPathChange: (pathname: string) => void;
+}) {
+  const pathname = usePathname();
+
+  useEffect(() => {
+    onPathChange(pathname);
+  }, [pathname, onPathChange]);
+
+  return null;
+}
+
+export function SidebarProvider({ children }: { children: ReactNode }) {
+  const [pathname, setPathname] = useState("/");
+  const [isCollapsed, setIsCollapsed] = useState(false);
+  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+
+  const isWatchPage = pathname.startsWith("/watch");
+  const isAuthPage = pathname === "/login" || pathname === "/signup";
+
+  const handlePathChange = useCallback((nextPath: string) => {
+    setPathname(nextPath);
+    setIsDrawerOpen(false);
+  }, []);
+
+  const toggleSidebar = useCallback(() => {
+    if (isWatchPage) {
+      setIsDrawerOpen((prev) => !prev);
+    } else {
+      setIsCollapsed((prev) => !prev);
+    }
+  }, [isWatchPage]);
+
+  const closeDrawer = useCallback(() => setIsDrawerOpen(false), []);
+
+  return (
+    <SidebarContext.Provider
+      value={{
+        pathname,
+        isCollapsed,
+        isDrawerOpen,
+        isWatchPage,
+        isAuthPage,
+        toggleSidebar,
+        closeDrawer,
+      }}
+    >
+      <Suspense fallback={null}>
+        <PathnameWatcher onPathChange={handlePathChange} />
+      </Suspense>
+      {children}
+    </SidebarContext.Provider>
+  );
+}
+
+export function useSidebar() {
+  return useContext(SidebarContext);
+}
