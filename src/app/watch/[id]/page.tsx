@@ -6,11 +6,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeftIcon } from "@phosphor-icons/react/dist/ssr";
-import { Sidebar } from "@/components/Sidebar";
 import { Navbar } from "@/components/Navbar";
 import { VideoCard } from "@/components/Video-card";
 import { SubscribeButton } from "@/components/Subscribe-button";
 import { VideoPlayer } from "@/components/VideoPlayer";
+import { LikeButton } from "@/components/Like-button";
+import { CommentsSection, CommentItem } from "@/components/Comments-section";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
@@ -21,23 +22,50 @@ interface WatchPageProps {
 async function WatchContent({ params }: WatchPageProps) {
   const { id } = await params;
 
-  const [video, relatedVideos, session] = await Promise.all([
+  const session = await auth.api.getSession({
+    headers: await headers(),
+  });
+  const currentUserId = session?.user?.id ?? null;
+
+  const [video, relatedVideos, rawComments] = await Promise.all([
     prisma.video.findUnique({
       where: { id },
       include: {
         user: {
           include: { _count: { select: { subscribers: true } } },
         },
+        _count: { select: { likes: true } },
       },
     }),
     prisma.video.findMany({
       where: { id: { not: id } },
       orderBy: { createdAt: "desc" },
-      take: 6,
       include: { user: true },
     }),
-    auth.api.getSession({
-      headers: await headers(),
+    prisma.comment.findMany({
+      where: { videoId: id, parentId: null },
+      orderBy: { createdAt: "desc" },
+      include: {
+        user: {
+          select: { id: true, name: true, username: true, image: true },
+        },
+        _count: { select: { likes: true } },
+        likes: currentUserId
+          ? { where: { userId: currentUserId }, select: { id: true } }
+          : false,
+        replies: {
+          orderBy: { createdAt: "asc" },
+          include: {
+            user: {
+              select: { id: true, name: true, username: true, image: true },
+            },
+            _count: { select: { likes: true } },
+            likes: currentUserId
+              ? { where: { userId: currentUserId }, select: { id: true } }
+              : false,
+          },
+        },
+      },
     }),
   ]);
 
@@ -45,20 +73,57 @@ async function WatchContent({ params }: WatchPageProps) {
     notFound();
   }
 
-  const isOwner = session?.user?.id === video.userId;
+  const isOwner = currentUserId === video.userId;
 
-  const existingSub =
-    session && !isOwner
-      ? await prisma.subscription.findUnique({
+  const [existingSub, existingVideoLike] = await Promise.all([
+    currentUserId && !isOwner
+      ? prisma.subscription.findUnique({
           where: {
             subscriberId_channelId: {
-              subscriberId: session.user.id,
+              subscriberId: currentUserId,
               channelId: video.userId,
             },
           },
           select: { id: true },
         })
-      : null;
+      : null,
+    currentUserId
+      ? prisma.videoLike.findUnique({
+          where: {
+            userId_videoId: {
+              userId: currentUserId,
+              videoId: video.id,
+            },
+          },
+          select: { id: true },
+        })
+      : null,
+  ]);
+
+  const formattedComments: CommentItem[] = rawComments.map((c) => ({
+    id: c.id,
+    content: c.content,
+    createdAt: new Date(c.createdAt).toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    }),
+    user: c.user,
+    likeCount: c._count.likes,
+    likedByMe: Array.isArray(c.likes) && c.likes.length > 0,
+    replies: c.replies.map((r) => ({
+      id: r.id,
+      content: r.content,
+      createdAt: new Date(r.createdAt).toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      }),
+      user: r.user,
+      likeCount: r._count.likes,
+      likedByMe: Array.isArray(r.likes) && r.likes.length > 0,
+    })),
+  }));
 
   const channelHref = video.user.username ? `/@${video.user.username}` : "/";
   const subCount = video.user._count.subscribers;
@@ -69,7 +134,7 @@ async function WatchContent({ params }: WatchPageProps) {
   });
 
   return (
-    <main className="flex-1 p-6">
+    <main className="mx-auto w-full max-w-[1600px] flex-1 px-6 py-5">
       <div className="mb-4">
         <Link
           href="/"
@@ -80,8 +145,10 @@ async function WatchContent({ params }: WatchPageProps) {
         </Link>
       </div>
 
-      <div className="flex flex-col gap-8 lg:flex-row">
-        <div className="flex-1 min-w-0">
+      {/* Desktop: Left column = Main Video + Details + Comments, Right column = Suggested/All Videos */}
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-[minmax(0,1fr)_280px] lg:grid-cols-[minmax(0,1fr)_310px] items-start">
+        {/* Left Column: Main Video Player, Channel, Description, Likes & Comments */}
+        <div className="min-w-0 w-full">
           <div className="relative aspect-video w-full overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950">
             <VideoPlayer
               key={video.id}
@@ -103,7 +170,7 @@ async function WatchContent({ params }: WatchPageProps) {
             </div>
 
             <div className="mt-4 flex flex-wrap items-center justify-between gap-4 border-y border-zinc-800 py-3.5">
-              <div className="flex items-center gap-4">
+              <div className="flex flex-wrap items-center gap-4">
                 <Link
                   href={channelHref}
                   className="flex items-center gap-3 group"
@@ -143,7 +210,15 @@ async function WatchContent({ params }: WatchPageProps) {
                 )}
               </div>
 
-              <span className="text-xs text-zinc-500">{uploadedAt}</span>
+              <div className="flex items-center gap-3">
+                <LikeButton
+                  videoId={video.id}
+                  initialLiked={Boolean(existingVideoLike)}
+                  initialCount={video._count.likes}
+                  isLoggedIn={Boolean(session)}
+                />
+                <span className="text-xs text-zinc-500">{uploadedAt}</span>
+              </div>
             </div>
 
             <div className="mt-4 rounded-xl border border-zinc-800 bg-zinc-950 p-4">
@@ -152,18 +227,27 @@ async function WatchContent({ params }: WatchPageProps) {
                 {video.description || "No description provided."}
               </p>
             </div>
+
+            <CommentsSection
+              videoId={video.id}
+              comments={formattedComments}
+              currentUserId={currentUserId}
+            />
           </div>
         </div>
 
-        <aside className="w-full shrink-0 lg:w-80 xl:w-96">
-          <h2 className="mb-4 text-sm font-bold text-zinc-200">More Videos</h2>
+        {/* Right Column: Suggested / All Videos */}
+        <aside className="min-w-0 w-full">
+          <h2 className="mb-4 text-sm font-bold text-zinc-200">
+            All Videos ({relatedVideos.length})
+          </h2>
 
           {relatedVideos.length === 0 ? (
             <p className="rounded-xl border border-dashed border-zinc-800 p-6 text-center text-xs text-zinc-500">
               No other videos uploaded yet.
             </p>
           ) : (
-            <div className="flex flex-col gap-5">
+            <div className="flex flex-col gap-4">
               {relatedVideos.map((item) => (
                 <VideoCard key={item.id} video={item} />
               ))}
@@ -178,14 +262,6 @@ async function WatchContent({ params }: WatchPageProps) {
 export default function WatchPage({ params }: WatchPageProps) {
   return (
     <div className="flex min-h-screen w-full bg-black text-zinc-100 font-sans">
-      <Suspense
-        fallback={
-          <aside className="h-screen w-64 shrink-0 border-r border-zinc-800 bg-black" />
-        }
-      >
-        <Sidebar />
-      </Suspense>
-
       <div className="flex flex-1 flex-col min-w-0">
         <Navbar />
         <Suspense
