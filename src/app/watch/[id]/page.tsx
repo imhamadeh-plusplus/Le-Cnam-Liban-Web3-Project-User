@@ -1,18 +1,22 @@
-/** biome-ignore-all lint/style/useImportType: <ignoring extension> */
-/** biome-ignore-all assist/source/organizeImports: <ignoring extension> */
-import { Suspense } from "react";
+import { ArrowLeftIcon } from "@phosphor-icons/react/dist/ssr";
 import { headers } from "next/headers";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeftIcon } from "@phosphor-icons/react/dist/ssr";
-import { VideoCard } from "@/components/Video-card";
-import { SubscribeButton } from "@/components/Subscribe-button";
-import { VideoPlayer } from "@/components/VideoPlayer";
+import { Suspense } from "react";
+import type { VideoReaction } from "@/actions/interactions";
+import {
+  type CommentItem,
+  CommentsSection,
+} from "@/components/Comments-section";
 import { LikeButton } from "@/components/Like-button";
-import { CommentsSection, CommentItem } from "@/components/Comments-section";
+import { SubscribeButton } from "@/components/Subscribe-button";
+import { VideoCard } from "@/components/Video-card";
+import { VideoPlayer } from "@/components/VideoPlayer";
 import { auth } from "@/lib/auth";
+import { formatViews } from "@/lib/categories";
 import { prisma } from "@/lib/prisma";
+import { PUBLIC_USER_SELECT } from "@/lib/validation";
 
 interface WatchPageProps {
   params: Promise<{ id: string }>;
@@ -26,51 +30,75 @@ async function WatchContent({ params }: WatchPageProps) {
   });
   const currentUserId = session?.user?.id ?? null;
 
-  const [video, relatedVideos, rawComments] = await Promise.all([
-    prisma.video.findUnique({
-      where: { id },
-      include: {
-        user: {
-          include: { _count: { select: { subscribers: true } } },
-        },
-        _count: { select: { likes: true } },
-      },
-    }),
-    prisma.video.findMany({
-      where: { id: { not: id } },
-      orderBy: { createdAt: "desc" },
-      include: { user: true },
-    }),
-    prisma.comment.findMany({
-      where: { videoId: id, parentId: null },
-      orderBy: { createdAt: "desc" },
-      include: {
-        user: {
-          select: { id: true, name: true, username: true, image: true },
-        },
-        _count: { select: { likes: true } },
-        likes: currentUserId
-          ? { where: { userId: currentUserId }, select: { id: true } }
-          : false,
-        replies: {
-          orderBy: { createdAt: "asc" },
-          include: {
-            user: {
-              select: { id: true, name: true, username: true, image: true },
+  const [video, allOtherVideos, rawComments, likeCount, dislikeCount] =
+    await Promise.all([
+      prisma.video.findUnique({
+        where: { id },
+        include: {
+          user: {
+            select: {
+              ...PUBLIC_USER_SELECT,
+              _count: { select: { subscribers: true } },
             },
-            _count: { select: { likes: true } },
-            likes: currentUserId
-              ? { where: { userId: currentUserId }, select: { id: true } }
-              : false,
           },
         },
-      },
-    }),
-  ]);
+      }),
+      prisma.video.findMany({
+        where: { id: { not: id } },
+        orderBy: { createdAt: "desc" },
+        include: { user: { select: PUBLIC_USER_SELECT } },
+        take: 20,
+      }),
+      prisma.comment.findMany({
+        where: { videoId: id, parentId: null },
+        orderBy: { createdAt: "desc" },
+        take: 50,
+        include: {
+          user: {
+            select: PUBLIC_USER_SELECT,
+          },
+          _count: { select: { likes: true } },
+          likes: currentUserId
+            ? { where: { userId: currentUserId }, select: { id: true } }
+            : false,
+          replies: {
+            orderBy: { createdAt: "asc" },
+            take: 25,
+            include: {
+              user: {
+                select: PUBLIC_USER_SELECT,
+              },
+              _count: { select: { likes: true } },
+              likes: currentUserId
+                ? { where: { userId: currentUserId }, select: { id: true } }
+                : false,
+            },
+          },
+        },
+      }),
+      prisma.videoLike.count({ where: { videoId: id, isDislike: false } }),
+      prisma.videoLike.count({ where: { videoId: id, isDislike: true } }),
+    ]);
 
   if (!video) {
     notFound();
   }
+
+  const currentTagSet = new Set(video.tags.map((t) => t.toLowerCase()));
+  const relatedVideos = [...allOtherVideos]
+    .sort((a, b) => {
+      const score = (v: typeof a) => {
+        let s = 0;
+        if (v.category === video.category) s += 5;
+        for (const t of v.tags) {
+          if (currentTagSet.has(t.toLowerCase())) s += 3;
+        }
+        s += Math.min(v.views / 100, 3);
+        return s;
+      };
+      return score(b) - score(a);
+    })
+    .slice(0, 10);
 
   const isOwner = currentUserId === video.userId;
 
@@ -94,10 +122,16 @@ async function WatchContent({ params }: WatchPageProps) {
               videoId: video.id,
             },
           },
-          select: { id: true },
+          select: { isDislike: true },
         })
       : null,
   ]);
+
+  const initialReaction: VideoReaction = existingVideoLike
+    ? existingVideoLike.isDislike
+      ? "dislike"
+      : "like"
+    : null;
 
   const formattedComments: CommentItem[] = rawComments.map((c) => ({
     id: c.id,
@@ -132,6 +166,13 @@ async function WatchContent({ params }: WatchPageProps) {
     year: "numeric",
   });
 
+  const publicAuthor = {
+    id: video.user.id,
+    name: video.user.name,
+    username: video.user.username,
+    image: video.user.image,
+  };
+
   return (
     <main className="mx-auto w-full max-w-[1600px] flex-1 px-6 py-5">
       <div className="mb-4">
@@ -149,6 +190,7 @@ async function WatchContent({ params }: WatchPageProps) {
           <div className="relative aspect-video w-full overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950">
             <VideoPlayer
               key={video.id}
+              videoId={video.id}
               src={video.videoUrl}
               poster={video.thumbnailUrl}
             />
@@ -160,9 +202,12 @@ async function WatchContent({ params }: WatchPageProps) {
                 {video.title}
               </h1>
               {isOwner && (
-                <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-400">
-                  Your Video
-                </span>
+                <Link
+                  href="/studio"
+                  className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-400 hover:bg-emerald-500/20 transition"
+                >
+                  Edit in Studio
+                </Link>
               )}
             </div>
 
@@ -210,19 +255,48 @@ async function WatchContent({ params }: WatchPageProps) {
               <div className="flex items-center gap-3">
                 <LikeButton
                   videoId={video.id}
-                  initialLiked={Boolean(existingVideoLike)}
-                  initialCount={video._count.likes}
+                  initialReaction={initialReaction}
+                  initialLikeCount={likeCount}
+                  initialDislikeCount={dislikeCount}
                   isLoggedIn={Boolean(session)}
                 />
-                <span className="text-xs text-zinc-500">{uploadedAt}</span>
               </div>
             </div>
 
             <div className="mt-4 rounded-xl border border-zinc-800 bg-zinc-950 p-4">
-              <p className="text-xs font-semibold text-zinc-400">Description</p>
-              <p className="mt-1.5 whitespace-pre-line text-sm text-zinc-300">
+              <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-zinc-300">
+                <span>
+                  {formatViews(video.views)}{" "}
+                  {video.views === 1 ? "view" : "views"}
+                </span>
+                <span className="text-zinc-600">&bull;</span>
+                <span>{uploadedAt}</span>
+                <span className="text-zinc-600">&bull;</span>
+                <Link
+                  href={`/?category=${encodeURIComponent(video.category)}`}
+                  className="rounded-full border border-zinc-700 bg-zinc-900 px-2.5 py-0.5 text-[11px] text-emerald-400 hover:border-emerald-500"
+                >
+                  {video.category}
+                </Link>
+              </div>
+
+              <p className="mt-2.5 whitespace-pre-line text-sm text-zinc-300">
                 {video.description || "No description provided."}
               </p>
+
+              {video.tags.length > 0 && (
+                <div className="mt-3 flex flex-wrap gap-1.5">
+                  {video.tags.map((tag) => (
+                    <Link
+                      key={tag}
+                      href={`/search?q=${encodeURIComponent(tag)}`}
+                      className="rounded-full border border-zinc-800 bg-black px-2.5 py-0.5 text-xs text-emerald-400 hover:border-emerald-500/50 transition"
+                    >
+                      #{tag}
+                    </Link>
+                  ))}
+                </div>
+              )}
             </div>
 
             <CommentsSection
@@ -235,7 +309,7 @@ async function WatchContent({ params }: WatchPageProps) {
 
         <aside className="min-w-0 w-full">
           <h2 className="mb-4 text-sm font-bold text-zinc-200">
-            All Videos ({relatedVideos.length})
+            Up Next ({relatedVideos.length})
           </h2>
 
           {relatedVideos.length === 0 ? (
@@ -245,7 +319,10 @@ async function WatchContent({ params }: WatchPageProps) {
           ) : (
             <div className="flex flex-col gap-4">
               {relatedVideos.map((item) => (
-                <VideoCard key={item.id} video={item} />
+                <VideoCard
+                  key={item.id}
+                  video={{ ...item, user: item.user ?? publicAuthor }}
+                />
               ))}
             </div>
           )}

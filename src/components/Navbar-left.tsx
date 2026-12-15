@@ -1,9 +1,8 @@
-/** biome-ignore-all assist/source/organizeImports: <ignore extension> */
 "use client";
-import Image from "next/image";
 
-import Link from "next/link";
 import { ListIcon } from "@phosphor-icons/react";
+import Image from "next/image";
+import Link from "next/link";
 import { useSidebar } from "./Sidebar-context";
 
 export function NavbarLeft() {
@@ -22,12 +21,12 @@ export function NavbarLeft() {
 
       <Link href="/" className="flex items-center">
         <Image
-            src="/Watchly Chrome Logo on Green.png"
-            alt="Watchly"
-            width={130}
-            height={36}
-            priority
-            className="h-8 w-auto object-contain"
+          src="/Watchly Chrome Logo on Green.png"
+          alt="Watchly"
+          width={130}
+          height={36}
+          preload
+          className="h-8 w-auto object-contain"
         />
       </Link>
     </div>

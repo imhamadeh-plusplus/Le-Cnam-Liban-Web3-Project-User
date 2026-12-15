@@ -1,9 +1,8 @@
-/** biome-ignore-all assist/source/organizeImports: <ignoring extension> */
 "use client";
 
-import { useEffect, useOptimistic, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
 import { CheckIcon, UserPlusIcon } from "@phosphor-icons/react";
+import { useRouter } from "next/navigation";
+import { useEffect, useOptimistic, useState, useTransition } from "react";
 import { toggleSubscriptionAction } from "@/actions/subscription";
 
 interface SubscribeButtonProps {

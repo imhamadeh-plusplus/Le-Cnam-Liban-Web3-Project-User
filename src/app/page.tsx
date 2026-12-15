@@ -1,68 +1,205 @@
-/** biome-ignore-all lint/style/useImportType: <ignoring extension> */
-/** biome-ignore-all assist/source/organizeImports: <ignoring extension> */
-import { Suspense } from "react";
+import { SparkleIcon } from "@phosphor-icons/react/dist/ssr";
 import { headers } from "next/headers";
+import Link from "next/link";
+import { connection } from "next/server";
+import { Suspense } from "react";
+import { RefreshAiFeedButton } from "@/components/RefreshAiFeedButton";
 import { VideoCard } from "@/components/Video-card";
 import { auth } from "@/lib/auth";
+import { VIDEO_CATEGORIES } from "@/lib/categories";
 import { prisma } from "@/lib/prisma";
-import VideoUploadForm from "@/components/VideoUploadForm";
+import { getRecommendedFeed, type RankedFeedItem } from "@/lib/recommendations";
+import { PUBLIC_USER_SELECT } from "@/lib/validation";
 
-async function HomeFeed() {
-  const [videos, session] = await Promise.all([
-    prisma.video.findMany({
-      orderBy: { createdAt: "desc" },
-      include: { user: true },
-    }),
-    auth.api.getSession({
-      headers: await headers(),
-    }),
+interface HomePageProps {
+  searchParams: Promise<{
+    category?: string;
+    tag?: string;
+    sort?: string;
+  }>;
+}
+
+async function HomeFeed({ searchParams }: HomePageProps) {
+  await connection();
+
+  const [{ category, tag, sort }, session] = await Promise.all([
+    searchParams,
+    auth.api.getSession({ headers: await headers() }),
   ]);
+
+  const activeCategory = category || "All";
+  const activeTag = tag?.trim().toLowerCase() || "";
+  const activeSort =
+    sort === "latest" || sort === "trending" ? sort : "recommended";
+
+  const whereClause = {
+    ...(activeCategory !== "All" ? { category: activeCategory } : {}),
+    ...(activeTag ? { tags: { has: activeTag } } : {}),
+  };
+
+  let feedItems: RankedFeedItem[] = [];
+  let aiSource: "gemini" | "cached-gemini" | "algorithm" | null = null;
+
+  if (activeSort === "recommended") {
+    const rec = await getRecommendedFeed({
+      userId: session?.user?.id ?? null,
+      category: activeCategory,
+      tag: activeTag || undefined,
+    });
+    feedItems = rec.items;
+    aiSource = rec.source;
+  } else {
+    const videos = await prisma.video.findMany({
+      where: whereClause,
+      orderBy:
+        activeSort === "trending"
+          ? [{ views: "desc" }, { createdAt: "desc" }]
+          : [{ createdAt: "desc" }],
+      include: { user: { select: PUBLIC_USER_SELECT } },
+      take: 40,
+    });
+    feedItems = videos.map((video) => ({ video }));
+  }
+
+  const buildHref = (params: {
+    category?: string;
+    sort?: string;
+    tag?: string;
+  }) => {
+    const qs = new URLSearchParams();
+    const nextCat = params.category ?? activeCategory;
+    const nextSort = params.sort ?? activeSort;
+    const nextTag = params.tag !== undefined ? params.tag : activeTag;
+
+    if (nextCat && nextCat !== "All") qs.set("category", nextCat);
+    if (nextSort && nextSort !== "recommended") qs.set("sort", nextSort);
+    if (nextTag) qs.set("tag", nextTag);
+
+    const queryString = qs.toString();
+    return queryString ? `/?${queryString}` : "/";
+  };
 
   return (
     <>
-      <div className="border-b border-zinc-800 bg-black px-6 py-3">
-        {session?.user ? (
-          <details className="group">
-            <summary className="flex cursor-pointer list-none items-center justify-between">
-              <span className="inline-block rounded-full border border-zinc-800 bg-zinc-900 px-3.5 py-1 text-xs font-medium text-zinc-400">
-                All Videos ({videos.length})
-              </span>
-              <span className="rounded-full bg-emerald-500 px-4 py-1.5 text-xs font-bold text-black transition hover:bg-emerald-400">
-                + Upload Video
-              </span>
-            </summary>
+      <div className="border-b border-zinc-800 bg-black px-6 py-3 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <Link
+              href={buildHref({ sort: "recommended" })}
+              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
+                activeSort === "recommended"
+                  ? "bg-white text-black"
+                  : "border border-zinc-800 bg-zinc-900 text-zinc-300 hover:border-zinc-600"
+              }`}
+            >
+              <SparkleIcon size={13} weight="fill" />
+              <span>For You</span>
+            </Link>
 
-            <div className="mt-4">
-              <VideoUploadForm />
-            </div>
-          </details>
-        ) : (
-          <div className="flex items-center justify-between">
-            <span className="inline-block rounded-full border border-zinc-800 bg-zinc-900 px-3.5 py-1 text-xs font-medium text-zinc-400">
-              All Videos ({videos.length})
+            <Link
+              href={buildHref({ sort: "latest" })}
+              className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
+                activeSort === "latest"
+                  ? "bg-white text-black"
+                  : "border border-zinc-800 bg-zinc-900 text-zinc-300 hover:border-zinc-600"
+              }`}
+            >
+              Latest
+            </Link>
+
+            <Link
+              href={buildHref({ sort: "trending" })}
+              className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
+                activeSort === "trending"
+                  ? "bg-white text-black"
+                  : "border border-zinc-800 bg-zinc-900 text-zinc-300 hover:border-zinc-600"
+              }`}
+            >
+              Trending
+            </Link>
+          </div>
+
+          <div className="flex items-center gap-2.5">
+            {activeSort === "recommended" && session?.user && (
+              <>
+                <span className="hidden text-[11px] text-zinc-400 sm:inline">
+                  {aiSource === "gemini" || aiSource === "cached-gemini"
+                    ? "Ranked by Gemini AI"
+                    : "Personalized Feed"}
+                </span>
+                <RefreshAiFeedButton />
+              </>
+            )}
+            <Link
+              href={session?.user ? "/upload" : "/login"}
+              className="rounded-full bg-emerald-500 px-4 py-1.5 text-xs font-bold text-black transition hover:bg-emerald-400"
+            >
+              {session?.user ? "+ Upload Video" : "Sign in to upload"}
+            </Link>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2 overflow-x-auto pb-1">
+          {["All", ...VIDEO_CATEGORIES].map((cat) => {
+            const isSelected = activeCategory === cat;
+            return (
+              <Link
+                key={cat}
+                href={buildHref({ category: cat, tag: "" })}
+                className={
+                  isSelected
+                    ? "shrink-0 rounded-full border border-emerald-500 bg-emerald-500/15 px-3.5 py-1 text-xs font-semibold text-emerald-300"
+                    : "shrink-0 rounded-full border border-zinc-800 bg-zinc-900 px-3.5 py-1 text-xs font-medium text-zinc-300 transition hover:border-zinc-600 hover:text-white"
+                }
+              >
+                {cat}
+              </Link>
+            );
+          })}
+        </div>
+
+        {activeTag && (
+          <div className="flex items-center gap-2 text-xs text-zinc-400">
+            <span>
+              Filtering by tag{" "}
+              <strong className="text-emerald-400">#{activeTag}</strong>
             </span>
-            <span className="text-xs text-zinc-400">
-              Sign in to upload a video
-            </span>
+            <Link
+              href={buildHref({ tag: "" })}
+              className="rounded-full border border-zinc-700 px-2 py-0.5 text-[11px] text-zinc-300 hover:text-white"
+            >
+              Clear tag
+            </Link>
           </div>
         )}
       </div>
 
       <main className="flex-1 p-6">
-        {videos.length === 0 ? (
+        {feedItems.length === 0 ? (
           <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-zinc-800 py-20 text-center">
             <p className="text-base font-semibold text-zinc-300">
-              No videos uploaded yet
+              No videos match this filter yet
             </p>
             <p className="mt-1 text-xs text-zinc-500">
-              Sign in and click &quot;+ Upload Video&quot; above to publish your
-              first one.
+              Try switching categories or uploading a new video.
             </p>
+            {activeCategory !== "All" && (
+              <Link
+                href="/"
+                className="mt-4 rounded-full border border-zinc-700 px-4 py-1.5 text-xs font-semibold text-zinc-200 hover:bg-zinc-900"
+              >
+                Reset filters
+              </Link>
+            )}
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
-            {videos.map((video) => (
-              <VideoCard key={video.id} video={video} />
+            {feedItems.map(({ video, reason }) => (
+              <VideoCard
+                key={video.id}
+                video={video}
+                aiReason={activeSort === "recommended" ? reason : undefined}
+              />
             ))}
           </div>
         )}
@@ -71,14 +208,16 @@ async function HomeFeed() {
   );
 }
 
-export default function Home() {
+export default function Home({ searchParams }: HomePageProps) {
   return (
     <Suspense
       fallback={
-        <div className="p-6 text-sm text-zinc-400">Loading videos...</div>
+        <div className="p-6 text-sm text-zinc-400">
+          Loading personalized feed...
+        </div>
       }
     >
-      <HomeFeed />
+      <HomeFeed searchParams={searchParams} />
     </Suspense>
   );
 }

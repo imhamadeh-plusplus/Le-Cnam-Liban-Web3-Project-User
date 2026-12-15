@@ -1,18 +1,15 @@
-/** biome-ignore-all lint/a11y/noLabelWithoutControl: <ignoring extension> */
-/** biome-ignore-all assist/source/organizeImports: <ignoring extension> */
-/** biome-ignore-all lint/style/useImportType: <ignoring extension> */
 "use client";
 
-import { useState, FormEvent } from "react";
-import { useRouter } from "next/navigation";
+import {
+  CircleNotchIcon,
+  EyeIcon,
+  EyeSlashIcon,
+  WarningCircleIcon,
+} from "@phosphor-icons/react";
 import Image from "next/image";
 import Link from "next/link";
-import {
-  WarningCircle,
-  Eye,
-  EyeSlash,
-  CircleNotch,
-} from "@phosphor-icons/react";
+import { useRouter } from "next/navigation";
+import { type SubmitEvent, useState } from "react";
 import { authClient } from "@/lib/auth-client";
 
 export default function LoginPage() {
@@ -23,7 +20,7 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
-  async function handleSubmit(e: FormEvent) {
+  async function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     setError(null);
     setLoading(true);
@@ -54,7 +51,7 @@ export default function LoginPage() {
               alt="Watchly"
               width={160}
               height={44}
-              priority
+              preload
               className="h-10 w-auto object-contain"
             />
           </Link>
@@ -73,7 +70,7 @@ export default function LoginPage() {
             role="alert"
             className="flex items-center gap-2.5 rounded-xl bg-red-950/50 border border-red-900/50 px-4 py-3 text-sm text-red-400"
           >
-            <WarningCircle weight="bold" className="w-4 h-4 shrink-0" />
+            <WarningCircleIcon weight="bold" className="w-4 h-4 shrink-0" />
             <span>{error}</span>
           </div>
         )}
@@ -123,9 +120,9 @@ export default function LoginPage() {
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-200 transition cursor-pointer"
               >
                 {showPassword ? (
-                  <EyeSlash className="w-4 h-4" />
+                  <EyeSlashIcon className="w-4 h-4" />
                 ) : (
-                  <Eye className="w-4 h-4" />
+                  <EyeIcon className="w-4 h-4" />
                 )}
               </button>
             </div>
@@ -136,7 +133,7 @@ export default function LoginPage() {
             disabled={loading}
             className="w-full mt-2 flex items-center justify-center gap-2 rounded-full bg-white hover:bg-zinc-200 active:scale-[0.99] text-black font-bold text-sm py-2.5 px-4 disabled:opacity-50 disabled:pointer-events-none transition cursor-pointer"
           >
-            {loading && <CircleNotch className="w-4 h-4 animate-spin" />}
+            {loading && <CircleNotchIcon className="w-4 h-4 animate-spin" />}
             {loading ? "Logging in..." : "Log In"}
           </button>
         </form>

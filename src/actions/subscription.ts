@@ -1,8 +1,7 @@
-/** biome-ignore-all assist/source/organizeImports: <ignoring extension> */
 "use server";
 
-import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
@@ -40,36 +39,49 @@ export async function toggleSubscriptionAction(
   };
 
   try {
-    const existing = await prisma.subscription.findUnique({
-      where: { subscriberId_channelId: key },
-      select: { id: true },
-    });
+    const { subscribed, subscriberCount } = await prisma.$transaction(
+      async (tx) => {
+        const existing = await tx.subscription.findUnique({
+          where: { subscriberId_channelId: key },
+          select: { id: true },
+        });
 
-    let subscribed: boolean;
+        let nextSubscribed: boolean;
 
-    if (existing) {
-      await prisma.subscription.delete({
-        where: { subscriberId_channelId: key },
-      });
-      subscribed = false;
-    } else {
-      await prisma.subscription.create({
-        data: key,
-      });
-      subscribed = true;
-    }
+        if (existing) {
+          await tx.subscription.delete({
+            where: { subscriberId_channelId: key },
+          });
+          nextSubscribed = false;
+        } else {
+          await tx.subscription.create({
+            data: key,
+          });
+          nextSubscribed = true;
+        }
 
-    const subscriberCount = await prisma.subscription.count({
-      where: { channelId: channel.id },
-    });
+        const [count] = await Promise.all([
+          tx.subscription.count({
+            where: { channelId: channel.id },
+          }),
+          tx.aiFeedCache.deleteMany({
+            where: { userId: session.user.id },
+          }),
+        ]);
+
+        return { subscribed: nextSubscribed, subscriberCount: count };
+      },
+    );
 
     if (channel.username) {
       revalidatePath(`/@${channel.username}`);
     }
     revalidatePath("/subscriptions");
+    revalidatePath("/", "layout");
 
     return { subscribed, subscriberCount };
-  } catch {
+  } catch (err) {
+    console.error("[toggleSubscriptionAction] failed:", err);
     return { error: "UNKNOWN" };
   }
 }

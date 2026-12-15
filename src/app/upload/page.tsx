@@ -1,10 +1,9 @@
-/** biome-ignore-all assist/source/organizeImports: <ignoring extension> */
-import { Suspense } from "react";
+import { ArrowLeftIcon, LockSimpleIcon } from "@phosphor-icons/react/dist/ssr";
 import { headers } from "next/headers";
 import Link from "next/link";
-import { ArrowLeftIcon, LockSimpleIcon } from "@phosphor-icons/react/dist/ssr";
-import { auth } from "@/lib/auth";
+import { Suspense } from "react";
 import VideoUploadForm from "@/components/VideoUploadForm";
+import { auth } from "@/lib/auth";
 
 async function UploadContent() {
   const session = await auth.api.getSession({
@@ -23,6 +22,12 @@ async function UploadContent() {
             You need to be signed in to publish videos to your channel.
           </p>
           <div className="mt-6 flex items-center justify-center gap-3">
+            <Link
+              href="/login"
+              className="rounded-full bg-white px-5 py-2 text-xs font-bold text-black transition-colors hover:bg-zinc-200"
+            >
+              Log In
+            </Link>
             <Link
               href="/"
               className="rounded-full border border-zinc-700 bg-zinc-900 px-4 py-2 text-xs font-semibold text-zinc-200 transition-colors hover:bg-zinc-800"

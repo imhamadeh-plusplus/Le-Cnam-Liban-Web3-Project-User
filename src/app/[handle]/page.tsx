@@ -1,15 +1,15 @@
-/** biome-ignore-all assist/source/organizeImports: <ignoring extension> */
-import { Suspense } from "react";
+import { PlusIcon } from "@phosphor-icons/react/dist/ssr";
 import { headers } from "next/headers";
-import { notFound } from "next/navigation";
 import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { AvatarUploader, BannerUploader } from "@/components/AvatarUploader";
+import { EditProfileForm } from "@/components/Edit-profile-form";
+import { SubscribeButton } from "@/components/Subscribe-button";
+import { VideoCard } from "@/components/Video-card";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { EditProfileForm } from "@/components/Edit-profile-form";
-import { VideoCard } from "@/components/Video-card";
-import { AvatarUploader, BannerUploader } from "@/components/AvatarUploader";
-import { PlusIcon } from "@phosphor-icons/react/dist/ssr";
-import { SubscribeButton } from "@/components/Subscribe-button";
+import { PUBLIC_USER_SELECT } from "@/lib/validation";
 
 async function HandleChannelContent({
   params,
@@ -28,8 +28,15 @@ async function HandleChannelContent({
   const [profileUser, session] = await Promise.all([
     prisma.user.findUnique({
       where: { username },
-      include: {
-        videos: { orderBy: { createdAt: "desc" } },
+      select: {
+        ...PUBLIC_USER_SELECT,
+        bio: true,
+        banner: true,
+        createdAt: true,
+        videos: {
+          orderBy: { createdAt: "desc" },
+          take: 40,
+        },
         _count: { select: { subscribers: true } },
       },
     }),
@@ -58,6 +65,13 @@ async function HandleChannelContent({
       : null;
 
   const isSubscribed = Boolean(existingSub);
+
+  const publicChannelUser = {
+    id: profileUser.id,
+    name: profileUser.name,
+    username: profileUser.username,
+    image: profileUser.image,
+  };
 
   return (
     <main className="flex-1">
@@ -88,7 +102,7 @@ async function HandleChannelContent({
                 {profileUser._count.subscribers === 1
                   ? "subscriber"
                   : "subscribers"}{" "}
-                - {profileUser.videos.length}{" "}
+                • {profileUser.videos.length}{" "}
                 {profileUser.videos.length === 1 ? "video" : "videos"} • Joined{" "}
                 {profileUser.createdAt.toLocaleDateString()}
               </p>
@@ -144,7 +158,7 @@ async function HandleChannelContent({
             {profileUser.videos.map((video) => (
               <VideoCard
                 key={video.id}
-                video={{ ...video, user: profileUser }}
+                video={{ ...video, user: publicChannelUser }}
               />
             ))}
           </div>

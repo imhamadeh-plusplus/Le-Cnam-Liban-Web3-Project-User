@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { updateAvatarAction, updateBannerAction } from "@/actions/profile";
 import { UploadButton } from "@/utils/uploadthing";
 
@@ -17,6 +17,11 @@ export function AvatarUploader({
 }) {
   const router = useRouter();
   const [image, setImage] = useState(currentImage);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setImage(currentImage);
+  }, [currentImage]);
 
   return (
     <div className="flex flex-col items-center gap-2 shrink-0">
@@ -35,26 +40,42 @@ export function AvatarUploader({
       )}
 
       {isOwner && (
-        <UploadButton
-          endpoint="avatarUploader"
-          appearance={{
-            button:
-              "rounded-full border border-zinc-700 bg-zinc-900 px-3 py-1 text-[11px] font-semibold text-zinc-200 hover:bg-zinc-800 h-auto w-auto ut-uploading:opacity-50",
-            allowedContent: "hidden",
-          }}
-          content={{
-            button({ isUploading }) {
-              return isUploading ? "Uploading..." : "Change avatar";
-            },
-          }}
-          onClientUploadComplete={async (res) => {
-            const newUrl = res[0].ufsUrl;
-            setImage(newUrl);
-            await updateAvatarAction(newUrl);
-            router.refresh();
-          }}
-          onUploadError={(err) => alert(`Avatar upload failed: ${err.message}`)}
-        />
+        <>
+          <UploadButton
+            endpoint="avatarUploader"
+            appearance={{
+              button:
+                "rounded-full border border-zinc-700 bg-zinc-900 px-3 py-1 text-[11px] font-semibold text-zinc-200 hover:bg-zinc-800 h-auto w-auto ut-uploading:opacity-50",
+              allowedContent: "hidden",
+            }}
+            content={{
+              button({ isUploading }) {
+                return isUploading ? "Uploading..." : "Change avatar";
+              },
+            }}
+            onClientUploadComplete={async (res) => {
+              const newUrl = res[0]?.ufsUrl;
+              if (!newUrl) return;
+              const prevImage = image;
+              setError(null);
+              setImage(newUrl);
+
+              const result = await updateAvatarAction(newUrl);
+              if ("error" in result && result.error) {
+                setImage(prevImage);
+                setError(result.error);
+                return;
+              }
+              router.refresh();
+            }}
+            onUploadError={(err) => setError(`Upload failed: ${err.message}`)}
+          />
+          {error && (
+            <p className="max-w-36 text-center text-[11px] text-red-400">
+              {error}
+            </p>
+          )}
+        </>
       )}
     </div>
   );
@@ -71,6 +92,11 @@ export function BannerUploader({
 }) {
   const router = useRouter();
   const [banner, setBanner] = useState(currentBanner);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setBanner(currentBanner);
+  }, [currentBanner]);
 
   return (
     <div className="relative h-36 w-full overflow-hidden border-b border-zinc-800">
@@ -88,7 +114,7 @@ export function BannerUploader({
       )}
 
       {isOwner && (
-        <div className="absolute right-4 bottom-3 z-10">
+        <div className="absolute right-4 bottom-3 z-10 flex flex-col items-end gap-1">
           <UploadButton
             endpoint="thumbnailUploader"
             appearance={{
@@ -102,15 +128,27 @@ export function BannerUploader({
               },
             }}
             onClientUploadComplete={async (res) => {
-              const newUrl = res[0].ufsUrl;
+              const newUrl = res[0]?.ufsUrl;
+              if (!newUrl) return;
+              const prevBanner = banner;
+              setError(null);
               setBanner(newUrl);
-              await updateBannerAction(newUrl);
+
+              const result = await updateBannerAction(newUrl);
+              if ("error" in result && result.error) {
+                setBanner(prevBanner);
+                setError(result.error);
+                return;
+              }
               router.refresh();
             }}
-            onUploadError={(err) =>
-              alert(`Banner upload failed: ${err.message}`)
-            }
+            onUploadError={(err) => setError(`Upload failed: ${err.message}`)}
           />
+          {error && (
+            <p className="rounded bg-black/80 px-2 py-0.5 text-[11px] text-red-400">
+              {error}
+            </p>
+          )}
         </div>
       )}
     </div>

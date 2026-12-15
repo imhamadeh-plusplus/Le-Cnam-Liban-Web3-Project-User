@@ -1,9 +1,8 @@
-/** biome-ignore-all assist/source/organizeImports: <ignoring extension> */
-import { Suspense } from "react";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import VideoUploadForm from "@/components/VideoUploadForm";
+import { Suspense } from "react";
 import { StudioVideoRow } from "@/components/StudioVideoRow";
+import VideoUploadForm from "@/components/VideoUploadForm";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
@@ -16,10 +15,26 @@ async function StudioContent() {
     redirect("/login");
   }
 
-  const myVideos = await prisma.video.findMany({
-    where: { userId: session.user.id },
-    orderBy: { createdAt: "desc" },
-  });
+  const [myVideos, totalVideos] = await Promise.all([
+    prisma.video.findMany({
+      where: { userId: session.user.id },
+      orderBy: { createdAt: "desc" },
+      take: 100,
+      select: {
+        id: true,
+        title: true,
+        description: true,
+        thumbnailUrl: true,
+        category: true,
+        tags: true,
+        views: true,
+        createdAt: true,
+      },
+    }),
+    prisma.video.count({
+      where: { userId: session.user.id },
+    }),
+  ]);
 
   return (
     <>
@@ -27,9 +42,11 @@ async function StudioContent() {
         <details className="group">
           <summary className="flex cursor-pointer list-none items-center justify-between">
             <div>
-              <h1 className="text-lg font-bold text-zinc-100">Channel Content</h1>
+              <h1 className="text-lg font-bold text-zinc-100">
+                Channel Content
+              </h1>
               <p className="text-xs text-zinc-400">
-                Manage your uploaded videos ({myVideos.length})
+                Manage your uploaded videos ({totalVideos})
               </p>
             </div>
             <span className="rounded-full bg-emerald-500 px-4 py-1.5 text-xs font-bold text-black transition hover:bg-emerald-400">
@@ -50,7 +67,8 @@ async function StudioContent() {
               You haven&apos;t uploaded any videos yet
             </p>
             <p className="mt-1 text-xs text-zinc-500">
-              Click &quot;+ Upload Video&quot; in the top right to publish your first video.
+              Click &quot;+ Upload Video&quot; in the top right to publish your
+              first video.
             </p>
           </div>
         ) : (
@@ -59,6 +77,7 @@ async function StudioContent() {
               <thead className="border-b border-zinc-800 bg-zinc-900/60 text-xs uppercase text-zinc-400">
                 <tr>
                   <th className="px-4 py-3">Video</th>
+                  <th className="hidden px-4 py-3 md:table-cell">Views</th>
                   <th className="hidden px-4 py-3 sm:table-cell">Date</th>
                   <th className="px-4 py-3 text-right">Actions</th>
                 </tr>
@@ -80,9 +99,7 @@ export default function StudioPage() {
   return (
     <Suspense
       fallback={
-        <div className="p-6 text-sm text-zinc-400">
-          Loading your videos...
-        </div>
+        <div className="p-6 text-sm text-zinc-400">Loading your videos...</div>
       }
     >
       <StudioContent />

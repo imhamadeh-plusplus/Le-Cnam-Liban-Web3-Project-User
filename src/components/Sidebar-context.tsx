@@ -1,16 +1,15 @@
-/** biome-ignore-all assist/source/organizeImports: <ignore extension> */
 "use client";
 
+import { usePathname } from "next/navigation";
 import {
   createContext,
+  type ReactNode,
   Suspense,
   useCallback,
   useContext,
   useEffect,
   useState,
-  type ReactNode,
 } from "react";
-import { usePathname } from "next/navigation";
 
 interface SidebarContextValue {
   pathname: string;
@@ -60,7 +59,8 @@ export function SidebarProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const toggleSidebar = useCallback(() => {
-    if (isWatchPage) {
+    const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
+    if (isWatchPage || isMobile) {
       setIsDrawerOpen((prev) => !prev);
     } else {
       setIsCollapsed((prev) => !prev);

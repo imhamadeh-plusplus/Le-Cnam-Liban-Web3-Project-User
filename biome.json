@@ -3,10 +3,13 @@
   "files": {
     "includes": [
       "**",
-      "!src/generated",
-      "!.next",
-      "!node_modules",
-      "!README.md"
+      "!!src/generated",
+      "!!.next",
+      "!!node_modules",
+      "!!README.md",
+      "!!.agents",
+      "!!.claude",
+      "!!.windsurf"
     ]
   },
   "formatter": {
@@ -24,5 +27,10 @@
     "parser": {
       "tailwindDirectives": true
     }
+  },
+  "vcs": {
+    "enabled": true,
+    "clientKind": "git",
+    "useIgnoreFile": true
   }
 }

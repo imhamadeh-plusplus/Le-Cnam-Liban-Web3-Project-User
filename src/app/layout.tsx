@@ -1,11 +1,9 @@
-/** biome-ignore-all assist/source/organizeImports: <ignoring extension> */
-import type { Metadata } from "next";
 import "./globals.css";
-import "@uploadthing/react/styles.css";
-import { SidebarProvider } from "@/components/Sidebar-context";
+import type { Metadata } from "next";
 import { Navbar } from "@/components/Navbar";
 import { NavbarShell } from "@/components/Navbar-shell";
 import { Sidebar } from "@/components/Sidebar";
+import { SidebarProvider } from "@/components/Sidebar-context";
 
 export const metadata: Metadata = {
   title: "Watchly",

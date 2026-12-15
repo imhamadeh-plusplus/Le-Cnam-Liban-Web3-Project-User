@@ -1,11 +1,10 @@
-/** biome-ignore-all assist/source/organizeImports: <ignoring extension> */
-import { Suspense } from "react";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { Suspense } from "react";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
-async function ChannelRedirector() {
+async function ChannelRedirector(): Promise<never> {
   const session = await auth.api.getSession({
     headers: await headers(),
   });
@@ -23,8 +22,7 @@ async function ChannelRedirector() {
     redirect(`/@${dbUser.username}`);
   }
 
-  redirect("/login");
-  return null;
+  return redirect("/login");
 }
 
 export default function ChannelRootPage() {

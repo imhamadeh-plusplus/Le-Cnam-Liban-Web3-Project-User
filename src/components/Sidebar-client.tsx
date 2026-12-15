@@ -1,24 +1,20 @@
-/** biome-ignore-all assist/source/organizeImports: <ignoring extension> */
-/** biome-ignore-all lint/correctness/noComponentHookFactories: <ignoring extension> */
-/** biome-ignore-all lint/a11y/noStaticElementInteractions: <ignoring extension> */
-/** biome-ignore-all lint/a11y/useKeyWithClickEvents: <ignoring extension> */
-/** biome-ignore-all assist/source/organizeImports: <ignoring extension> */
 "use client";
 
-import Image from "next/image";
-import Link from "next/link";
 import {
   ClockCounterClockwiseIcon,
   CompassIcon,
-  FilmStripIcon,
   HouseIcon,
   ListIcon,
   PlusIcon,
+  ShieldCheckIcon,
   ThumbsUpIcon,
   UserCircleIcon,
   UsersThreeIcon,
   VideoCameraIcon,
 } from "@phosphor-icons/react";
+import Image from "next/image";
+import Link from "next/link";
+import { useEffect } from "react";
 import { useSidebar } from "./Sidebar-context";
 
 export interface SidebarChannel {
@@ -33,36 +29,30 @@ interface SidebarClientProps {
   username?: string | null;
   subscriptions: SidebarChannel[];
   isLoggedIn: boolean;
+  isAdmin: boolean;
 }
 
 const mainNav = [
   { label: "Home", href: "/", icon: HouseIcon },
-  { label: "Shorts", href: "/shorts", icon: FilmStripIcon },
   { label: "Explore", href: "/explore", icon: CompassIcon },
   { label: "Subscriptions", href: "/subscriptions", icon: UsersThreeIcon },
 ];
 
-export function SidebarClient({
-  username,
+function FullSidebarContent({
+  pathname,
+  channelHref,
   subscriptions,
   isLoggedIn,
-}: SidebarClientProps) {
-  const {
-    pathname,
-    isCollapsed,
-    isDrawerOpen,
-    isWatchPage,
-    isAuthPage,
-    closeDrawer,
-    toggleSidebar,
-  } = useSidebar();
-
-  if (isAuthPage) {
-    return null;
-  }
-
-  const channelHref = username ? `/@${username}` : "/channel";
-
+  isAdmin,
+  onNavigate,
+}: {
+  pathname: string;
+  channelHref: string;
+  subscriptions: SidebarChannel[];
+  isLoggedIn: boolean;
+  isAdmin: boolean;
+  onNavigate: () => void;
+}) {
   const libraryNav = [
     { label: "Your Channel", href: channelHref, icon: UserCircleIcon },
     { label: "Your Videos", href: "/studio", icon: VideoCameraIcon },
@@ -70,14 +60,7 @@ export function SidebarClient({
     { label: "History", href: "/history", icon: ClockCounterClockwiseIcon },
   ];
 
-  const miniNav = [
-    { label: "Home", href: "/", icon: HouseIcon },
-    { label: "Shorts", href: "/shorts", icon: FilmStripIcon },
-    { label: "Subscriptions", href: "/subscriptions", icon: UsersThreeIcon },
-    { label: "You", href: channelHref, icon: UserCircleIcon },
-  ];
-
-  const FullSidebarContent = () => (
+  return (
     <>
       <div className="space-y-5">
         <nav className="space-y-1">
@@ -89,7 +72,7 @@ export function SidebarClient({
               <Link
                 key={item.href}
                 href={item.href}
-                onClick={closeDrawer}
+                onClick={onNavigate}
                 className={`flex items-center gap-4 px-4 py-2.5 rounded-full text-[15px] transition-colors ${
                   isActive
                     ? "font-bold text-white bg-zinc-900"
@@ -109,7 +92,7 @@ export function SidebarClient({
           <div className="px-4 flex items-center justify-between">
             <Link
               href="/subscriptions"
-              onClick={closeDrawer}
+              onClick={onNavigate}
               className="text-xs font-semibold uppercase tracking-wider text-zinc-500 hover:text-zinc-300 transition-colors"
             >
               Subscriptions
@@ -125,7 +108,7 @@ export function SidebarClient({
             <p className="px-4 py-1 text-xs text-zinc-500">
               <Link
                 href="/login"
-                onClick={closeDrawer}
+                onClick={onNavigate}
                 className="text-emerald-400 hover:underline font-medium"
               >
                 Sign in
@@ -148,7 +131,7 @@ export function SidebarClient({
                   <Link
                     key={sub.id}
                     href={subHref}
-                    onClick={closeDrawer}
+                    onClick={onNavigate}
                     className={`flex items-center justify-between px-4 py-2 rounded-full text-sm transition-colors ${
                       isSubActive
                         ? "bg-zinc-900 font-semibold text-white"
@@ -190,7 +173,7 @@ export function SidebarClient({
         <div className="space-y-1">
           <Link
             href={channelHref}
-            onClick={closeDrawer}
+            onClick={onNavigate}
             className="block px-4 text-xs font-semibold uppercase tracking-wider text-zinc-500 hover:text-zinc-300 transition-colors"
           >
             You
@@ -204,7 +187,7 @@ export function SidebarClient({
               <Link
                 key={item.href}
                 href={item.href}
-                onClick={closeDrawer}
+                onClick={onNavigate}
                 className={`flex items-center gap-4 px-4 py-2.5 rounded-full text-[15px] transition-colors ${
                   isActive
                     ? "font-bold text-white bg-zinc-900"
@@ -216,13 +199,31 @@ export function SidebarClient({
               </Link>
             );
           })}
+
+          {isAdmin && (
+            <Link
+              href="/admin"
+              onClick={onNavigate}
+              className={`flex items-center gap-4 px-4 py-2.5 rounded-full text-[15px] transition-colors ${
+                pathname === "/admin"
+                  ? "font-bold text-emerald-300 bg-emerald-500/15 border border-emerald-500/30"
+                  : "font-medium text-emerald-400 hover:bg-emerald-500/10"
+              }`}
+            >
+              <ShieldCheckIcon
+                size={22}
+                weight={pathname === "/admin" ? "fill" : "regular"}
+              />
+              <span>Admin Analytics</span>
+            </Link>
+          )}
         </div>
       </div>
 
       <div className="pt-4">
         <Link
           href="/upload"
-          onClick={closeDrawer}
+          onClick={onNavigate}
           className="flex items-center justify-center gap-2 w-full py-3 px-4 rounded-full bg-white text-black font-bold text-sm hover:bg-zinc-200 transition-colors"
         >
           <PlusIcon size={18} weight="bold" />
@@ -231,13 +232,53 @@ export function SidebarClient({
       </div>
     </>
   );
+}
+
+export function SidebarClient({
+  username,
+  subscriptions,
+  isLoggedIn,
+  isAdmin,
+}: SidebarClientProps) {
+  const {
+    pathname,
+    isCollapsed,
+    isDrawerOpen,
+    isWatchPage,
+    isAuthPage,
+    closeDrawer,
+    toggleSidebar,
+  } = useSidebar();
+
+  useEffect(() => {
+    if (!isDrawerOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") closeDrawer();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isDrawerOpen, closeDrawer]);
+
+  if (isAuthPage) {
+    return null;
+  }
+
+  const channelHref = username ? `/@${username}` : "/channel";
+
+  const miniNav = [
+    { label: "Home", href: "/", icon: HouseIcon },
+    { label: "Explore", href: "/explore", icon: CompassIcon },
+    { label: "Subscriptions", href: "/subscriptions", icon: UsersThreeIcon },
+    { label: "You", href: channelHref, icon: UserCircleIcon },
+  ];
 
   return (
     <>
-      {/* 1. Floating Overlay Drawer (used on /watch) */}
       {isDrawerOpen && (
         <div className="fixed inset-0 z-50 flex">
-          <div
+          <button
+            type="button"
+            aria-label="Close navigation menu"
             onClick={closeDrawer}
             className="fixed inset-0 bg-black/70 backdrop-blur-xs"
           />
@@ -251,7 +292,11 @@ export function SidebarClient({
               >
                 <ListIcon size={22} weight="bold" />
               </button>
-              <Link href="/" onClick={closeDrawer} className="flex items-center">
+              <Link
+                href="/"
+                onClick={closeDrawer}
+                className="flex items-center"
+              >
                 <Image
                   src="/Watchly Chrome Logo on Green.png"
                   alt="Watchly"
@@ -261,15 +306,20 @@ export function SidebarClient({
                 />
               </Link>
             </div>
-            <FullSidebarContent />
+            <FullSidebarContent
+              pathname={pathname}
+              channelHref={channelHref}
+              subscriptions={subscriptions}
+              isLoggedIn={isLoggedIn}
+              isAdmin={isAdmin}
+              onNavigate={closeDrawer}
+            />
           </aside>
         </div>
       )}
 
-      {/* 2. On /watch pages: hidden until drawer opens */}
       {isWatchPage ? null : isCollapsed ? (
-        /* 3. Mini Icon Rail */
-        <aside className="flex w-18 shrink-0 border-r border-zinc-800 bg-black text-zinc-100 h-[calc(100vh-4rem)] sticky top-16 flex-col items-center py-3 gap-1">
+        <aside className="hidden md:flex w-18 shrink-0 border-r border-zinc-800 bg-black text-zinc-100 h-[calc(100vh-4rem)] sticky top-16 flex-col items-center py-3 gap-1">
           {miniNav.map((item) => {
             const Icon = item.icon;
             const isActive = pathname === item.href;
@@ -289,11 +339,34 @@ export function SidebarClient({
               </Link>
             );
           })}
+
+          {isAdmin && (
+            <Link
+              href="/admin"
+              className={`flex w-16 flex-col items-center justify-center gap-1 rounded-xl py-3 text-[10px] transition-colors ${
+                pathname === "/admin"
+                  ? "bg-emerald-500/15 font-semibold text-emerald-300"
+                  : "text-emerald-400 hover:bg-emerald-500/10"
+              }`}
+            >
+              <ShieldCheckIcon
+                size={22}
+                weight={pathname === "/admin" ? "fill" : "regular"}
+              />
+              <span className="truncate max-w-full px-1">Admin</span>
+            </Link>
+          )}
         </aside>
       ) : (
-        /* 4. Expanded Desktop Sidebar */
-        <aside className="flex w-64 shrink-0 border-r border-zinc-800 bg-black text-zinc-100 h-[calc(100vh-4rem)] sticky top-16 flex-col justify-between px-3 py-4 overflow-y-auto [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-track]:bg-zinc-950 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-zinc-700 hover:[&::-webkit-scrollbar-thumb]:bg-zinc-600">
-          <FullSidebarContent />
+        <aside className="hidden md:flex w-64 shrink-0 border-r border-zinc-800 bg-black text-zinc-100 h-[calc(100vh-4rem)] sticky top-16 flex-col justify-between px-3 py-4 overflow-y-auto [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-track]:bg-zinc-950 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-zinc-700 hover:[&::-webkit-scrollbar-thumb]:bg-zinc-600">
+          <FullSidebarContent
+            pathname={pathname}
+            channelHref={channelHref}
+            subscriptions={subscriptions}
+            isLoggedIn={isLoggedIn}
+            isAdmin={isAdmin}
+            onNavigate={closeDrawer}
+          />
         </aside>
       )}
     </>

@@ -1,12 +1,11 @@
-/** biome-ignore-all lint/style/useImportType: <ignoring extension> */
-/** biome-ignore-all assist/source/organizeImports: <ignoring extension> */
-import { Suspense } from "react";
+import { ThumbsUpIcon } from "@phosphor-icons/react/dist/ssr";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { ThumbsUp } from "@phosphor-icons/react/dist/ssr";
+import { Suspense } from "react";
 import { VideoCard } from "@/components/Video-card";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { PUBLIC_USER_SELECT } from "@/lib/validation";
 
 async function LikedFeed() {
   const session = await auth.api.getSession({
@@ -18,13 +17,14 @@ async function LikedFeed() {
   }
 
   const likedRecords = await prisma.videoLike.findMany({
-    where: { userId: session.user.id },
+    where: { userId: session.user.id, isDislike: false },
     orderBy: { createdAt: "desc" },
     include: {
       video: {
-        include: { user: true },
+        include: { user: { select: PUBLIC_USER_SELECT } },
       },
     },
+    take: 48,
   });
 
   const videos = likedRecords.map((record) => record.video);
@@ -35,7 +35,7 @@ async function LikedFeed() {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="flex h-9 w-9 items-center justify-center rounded-full border border-emerald-500/30 bg-emerald-500/10 text-emerald-400">
-              <ThumbsUp size={18} weight="fill" />
+              <ThumbsUpIcon size={18} weight="fill" />
             </div>
             <div>
               <h1 className="text-lg font-bold text-zinc-100">Liked Videos</h1>
@@ -73,9 +73,7 @@ export default function LikedPage() {
   return (
     <Suspense
       fallback={
-        <div className="p-6 text-sm text-zinc-400">
-          Loading liked videos...
-        </div>
+        <div className="p-6 text-sm text-zinc-400">Loading liked videos...</div>
       }
     >
       <LikedFeed />

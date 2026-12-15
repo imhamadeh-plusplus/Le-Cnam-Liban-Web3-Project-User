@@ -1,20 +1,21 @@
-/** biome-ignore-all assist/source/organizeImports: <ignoring extension> */
 "use client";
 
-import { useState, useTransition, type FormEvent } from "react";
-import Image from "next/image";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
 import {
   ChatCircleTextIcon,
   ThumbsUpIcon,
   TrashIcon,
 } from "@phosphor-icons/react";
+import Image from "next/image";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { type SubmitEvent, useEffect, useState, useTransition } from "react";
 import {
   addCommentAction,
+  type CommentActionResult,
   deleteCommentAction,
   toggleCommentLikeAction,
 } from "@/actions/interactions";
+import { INPUT_LIMITS } from "@/lib/validation";
 
 export interface CommentUser {
   id: string;
@@ -42,6 +43,31 @@ interface CommentsSectionProps {
   currentUserId: string | null;
 }
 
+type CommentErrorCode = Extract<
+  CommentActionResult,
+  { error: string }
+>["error"];
+
+function getCommentErrorMessage(
+  code: CommentErrorCode,
+  fallback: string,
+): string {
+  switch (code) {
+    case "EMPTY_CONTENT":
+      return "Comment cannot be empty.";
+    case "TOO_LONG":
+      return `Comment must be ${INPUT_LIMITS.COMMENT_MAX} characters or fewer.`;
+    case "RATE_LIMITED":
+      return "You're commenting too fast. Please wait a couple of seconds.";
+    case "NOT_FOUND":
+      return "This video or comment is no longer available.";
+    case "FORBIDDEN":
+      return "You can only delete your own comments.";
+    default:
+      return fallback;
+  }
+}
+
 function CommentRow({
   item,
   videoId,
@@ -58,7 +84,14 @@ function CommentRow({
   const [likeCount, setLikeCount] = useState(item.likeCount);
   const [replyOpen, setReplyOpen] = useState(false);
   const [replyText, setReplyText] = useState("");
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const [rowError, setRowError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+
+  useEffect(() => {
+    setLiked(item.likedByMe);
+    setLikeCount(item.likeCount);
+  }, [item.likedByMe, item.likeCount]);
 
   const channelHref = item.user.username ? `/@${item.user.username}` : "/";
   const isAuthor = currentUserId === item.user.id;
@@ -86,7 +119,7 @@ function CommentRow({
     });
   }
 
-  function handleReplySubmit(e: FormEvent) {
+  function handleReplySubmit(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!currentUserId) {
       router.push("/login");
@@ -94,22 +127,44 @@ function CommentRow({
     }
     if (!replyText.trim()) return;
 
+    setRowError(null);
     startTransition(async () => {
       const res = await addCommentAction(videoId, replyText, item.id);
-      if ("success" in res) {
-        setReplyText("");
-        setReplyOpen(false);
-        router.refresh();
+      if ("error" in res) {
+        if (res.error === "UNAUTHENTICATED") {
+          router.push("/login");
+          return;
+        }
+        setRowError(
+          getCommentErrorMessage(
+            res.error,
+            "Could not post reply. Please try again.",
+          ),
+        );
+        return;
       }
+      setReplyText("");
+      setReplyOpen(false);
+      router.refresh();
     });
   }
 
   function handleDelete() {
+    setRowError(null);
     startTransition(async () => {
       const res = await deleteCommentAction(item.id);
-      if ("success" in res) {
-        router.refresh();
+      if ("error" in res) {
+        if (res.error === "UNAUTHENTICATED") {
+          router.push("/login");
+          return;
+        }
+        setRowError(
+          getCommentErrorMessage(res.error, "Could not delete comment."),
+        );
+        setConfirmingDelete(false);
+        return;
       }
+      router.refresh();
     });
   }
 
@@ -152,11 +207,13 @@ function CommentRow({
           {item.content}
         </p>
 
-        <div className="mt-2 flex items-center gap-4">
+        <div className="mt-2 flex flex-wrap items-center gap-4">
           <button
             type="button"
             onClick={handleLike}
             disabled={isPending}
+            aria-label="Like comment"
+            aria-pressed={liked}
             className={`inline-flex items-center gap-1.5 text-xs transition-colors ${
               liked
                 ? "font-semibold text-emerald-400"
@@ -182,23 +239,51 @@ function CommentRow({
             <span>Reply</span>
           </button>
 
-          {isAuthor && (
-            <button
-              type="button"
-              onClick={handleDelete}
-              disabled={isPending}
-              className="inline-flex items-center gap-1 text-xs text-zinc-500 hover:text-red-400 transition-colors"
-            >
-              <TrashIcon size={14} />
-              <span>Delete</span>
-            </button>
-          )}
+          {isAuthor &&
+            (confirmingDelete ? (
+              <span className="inline-flex items-center gap-2 text-xs">
+                <span className="text-zinc-400">Delete?</span>
+                <button
+                  type="button"
+                  onClick={handleDelete}
+                  disabled={isPending}
+                  className="font-semibold text-red-400 hover:text-red-300 disabled:opacity-50"
+                >
+                  {isPending ? "..." : "Yes"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setConfirmingDelete(false)}
+                  disabled={isPending}
+                  className="text-zinc-400 hover:text-zinc-200"
+                >
+                  Cancel
+                </button>
+              </span>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setConfirmingDelete(true)}
+                disabled={isPending}
+                className="inline-flex items-center gap-1 text-xs text-zinc-500 hover:text-red-400 transition-colors"
+              >
+                <TrashIcon size={14} />
+                <span>Delete</span>
+              </button>
+            ))}
         </div>
+
+        {rowError && (
+          <p role="alert" className="mt-2 text-xs text-red-400">
+            {rowError}
+          </p>
+        )}
 
         {replyOpen && (
           <form onSubmit={handleReplySubmit} className="mt-3 flex gap-2">
             <input
               type="text"
+              maxLength={INPUT_LIMITS.COMMENT_MAX}
               value={replyText}
               onChange={(e) => setReplyText(e.target.value)}
               placeholder={`Reply to ${item.user.name}...`}
@@ -249,14 +334,12 @@ export function CommentsSection({
 }: CommentsSectionProps) {
   const router = useRouter();
   const [content, setContent] = useState("");
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
-  const totalCount = comments.reduce(
-    (sum, c) => sum + 1 + c.replies.length,
-    0,
-  );
+  const totalCount = comments.reduce((sum, c) => sum + 1 + c.replies.length, 0);
 
-  function handleSubmit(e: FormEvent) {
+  function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!currentUserId) {
       router.push("/login");
@@ -264,12 +347,24 @@ export function CommentsSection({
     }
     if (!content.trim()) return;
 
+    setSubmitError(null);
     startTransition(async () => {
       const res = await addCommentAction(videoId, content);
-      if ("success" in res) {
-        setContent("");
-        router.refresh();
+      if ("error" in res) {
+        if (res.error === "UNAUTHENTICATED") {
+          router.push("/login");
+          return;
+        }
+        setSubmitError(
+          getCommentErrorMessage(
+            res.error,
+            "Could not post comment. Please try again.",
+          ),
+        );
+        return;
       }
+      setContent("");
+      router.refresh();
     });
   }
 
@@ -280,22 +375,35 @@ export function CommentsSection({
       </h2>
 
       {currentUserId ? (
-        <form onSubmit={handleSubmit} className="mt-4 flex gap-3">
-          <input
-            type="text"
-            value={content}
-            onChange={(e) => setContent(e.target.value)}
-            placeholder="Add a comment..."
-            className="flex-1 rounded-full border border-zinc-800 bg-zinc-950 px-4 py-2 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-emerald-500 focus:outline-none"
-          />
-          <button
-            type="submit"
-            disabled={isPending || !content.trim()}
-            className="rounded-full bg-white px-5 py-2 text-xs font-bold text-black hover:bg-zinc-200 disabled:opacity-40 transition-colors"
-          >
-            {isPending ? "Posting..." : "Comment"}
-          </button>
-        </form>
+        <div className="mt-4 space-y-2">
+          <form onSubmit={handleSubmit} className="flex gap-3">
+            <input
+              type="text"
+              maxLength={INPUT_LIMITS.COMMENT_MAX}
+              value={content}
+              onChange={(e) => setContent(e.target.value)}
+              placeholder="Add a comment..."
+              className="flex-1 rounded-full border border-zinc-800 bg-zinc-950 px-4 py-2 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-emerald-500 focus:outline-none"
+            />
+            <button
+              type="submit"
+              disabled={isPending || !content.trim()}
+              className="rounded-full bg-white px-5 py-2 text-xs font-bold text-black hover:bg-zinc-200 disabled:opacity-40 transition-colors"
+            >
+              {isPending ? "Posting..." : "Comment"}
+            </button>
+          </form>
+          {content.length > INPUT_LIMITS.COMMENT_MAX - 200 && (
+            <p className="text-right text-[11px] text-zinc-500">
+              {content.length}/{INPUT_LIMITS.COMMENT_MAX}
+            </p>
+          )}
+          {submitError && (
+            <p role="alert" className="text-xs text-red-400">
+              {submitError}
+            </p>
+          )}
+        </div>
       ) : (
         <div className="mt-4 rounded-xl border border-zinc-800 bg-zinc-950 px-4 py-3 text-xs text-zinc-400">
           <Link
