@@ -1,17 +1,16 @@
-/** biome-ignore-all lint/style/useImportType: <ignoring extension> */
-/** biome-ignore-all assist/source/organizeImports: <ignoring extension> */
-import { Suspense } from "react";
-import { headers } from "next/headers";
-import Image from "next/image";
-import Link from "next/link";
 import {
   ArrowRightIcon,
   LockSimpleIcon,
   UsersThreeIcon,
 } from "@phosphor-icons/react/dist/ssr";
+import { headers } from "next/headers";
+import Image from "next/image";
+import Link from "next/link";
+import { Suspense } from "react";
+import { VideoCard } from "@/components/Video-card";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { VideoCard } from "@/components/Video-card";
+import { PUBLIC_USER_SELECT } from "@/lib/validation";
 
 interface SubscriptionsPageProps {
   searchParams: Promise<{ channel?: string }>;
@@ -69,6 +68,7 @@ async function SubscriptionsContent({ searchParams }: SubscriptionsPageProps) {
         },
       },
     },
+    take: 50,
   });
 
   if (subscriptions.length === 0) {
@@ -113,7 +113,8 @@ async function SubscriptionsContent({ searchParams }: SubscriptionsPageProps) {
   const videos = await prisma.video.findMany({
     where: { userId: { in: targetChannelIds } },
     orderBy: { createdAt: "desc" },
-    include: { user: true },
+    include: { user: { select: PUBLIC_USER_SELECT } },
+    take: 40,
   });
 
   return (

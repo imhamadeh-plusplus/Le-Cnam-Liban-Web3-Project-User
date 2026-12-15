@@ -1,6 +1,7 @@
 /** biome-ignore-all assist/source/organizeImports: <ignoring extension> */
 import { Suspense } from "react";
 import { headers } from "next/headers";
+import { connection } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { SidebarClient, type SidebarChannel } from "./Sidebar-client";
@@ -8,6 +9,8 @@ import { SidebarClient, type SidebarChannel } from "./Sidebar-client";
 const THREE_DAYS_MS = 3 * 24 * 60 * 60 * 1000;
 
 async function SidebarServer({ username }: { username?: string | null }) {
+  await connection();
+
   const session = await auth.api.getSession({
     headers: await headers(),
   });
@@ -18,6 +21,7 @@ async function SidebarServer({ username }: { username?: string | null }) {
         username={username}
         subscriptions={[]}
         isLoggedIn={false}
+        isAdmin={false}
       />
     );
   }
@@ -25,7 +29,7 @@ async function SidebarServer({ username }: { username?: string | null }) {
   const [dbUser, rawSubs] = await Promise.all([
     prisma.user.findUnique({
       where: { id: session.user.id },
-      select: { username: true },
+      select: { username: true, role: true },
     }),
     prisma.subscription.findMany({
       where: { subscriberId: session.user.id },
@@ -70,6 +74,7 @@ async function SidebarServer({ username }: { username?: string | null }) {
       username={dbUser?.username || username}
       subscriptions={subscriptions}
       isLoggedIn={true}
+      isAdmin={dbUser?.role === "ADMIN"}
     />
   );
 }
@@ -82,6 +87,7 @@ export function Sidebar({ username }: { username?: string | null }) {
           username={username}
           subscriptions={[]}
           isLoggedIn={false}
+          isAdmin={false}
         />
       }
     >

@@ -6,17 +6,24 @@
     "datasource",
     "extrabold",
     "geist",
+    "kpis",
     "Liban",
     "neondatabase",
     "postgresql",
     "prisma",
     "Redirector",
+    "reranking",
     "sero",
+    "spammy",
     "tailwindcss",
     "turbopack",
+    "underrepresented",
     "uploadthing",
     "utfs",
     "vercel",
     "Watchly"
-  ]
+  ],
+  "files.eol": "\n",
+  "editor.defaultFormatter": "biomejs.biome",
+  "editor.formatOnSave": true
 }

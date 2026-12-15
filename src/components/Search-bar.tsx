@@ -1,9 +1,9 @@
-/** biome-ignore-all assist/source/organizeImports: <ignoring extension> */
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { MagnifyingGlassIcon, XIcon } from "@phosphor-icons/react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { type SubmitEvent, useEffect, useRef, useState } from "react";
+import { INPUT_LIMITS } from "@/lib/validation";
 
 export function SearchBar() {
   const router = useRouter();
@@ -18,9 +18,9 @@ export function SearchBar() {
     setQuery(urlQuery);
   }, [urlQuery]);
 
-  function handleSearch(e: FormEvent) {
+  function handleSearch(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
-    const trimmed = query.trim();
+    const trimmed = query.trim().slice(0, INPUT_LIMITS.SEARCH_QUERY_MAX);
     if (!trimmed) {
       router.push("/");
       return;
@@ -49,6 +49,7 @@ export function SearchBar() {
       <input
         ref={inputRef}
         type="text"
+        maxLength={INPUT_LIMITS.SEARCH_QUERY_MAX}
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         placeholder="Search videos, channels..."

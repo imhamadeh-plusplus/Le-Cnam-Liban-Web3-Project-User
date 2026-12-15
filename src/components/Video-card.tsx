@@ -1,17 +1,21 @@
-/** biome-ignore-all assist/source/organizeImports: <ignoring extension> */
+import { PlayIcon, SparkleIcon } from "@phosphor-icons/react/dist/ssr";
 import Image from "next/image";
 import Link from "next/link";
-import {
-  DotsThreeVerticalIcon,
-  PlayIcon,
-} from "@phosphor-icons/react/dist/ssr";
 import type { Prisma } from "@/generated/prisma/client";
+import { formatViews } from "@/lib/categories";
+import type { PUBLIC_USER_SELECT } from "@/lib/validation";
 
 export type VideoWithUser = Prisma.VideoGetPayload<{
-  include: { user: true };
+  include: { user: { select: typeof PUBLIC_USER_SELECT } };
 }>;
 
-export function VideoCard({ video }: { video: VideoWithUser }) {
+export function VideoCard({
+  video,
+  aiReason,
+}: {
+  video: VideoWithUser;
+  aiReason?: string;
+}) {
   const channelName = video.user.name;
   const uploadedAt = new Date(video.createdAt).toLocaleDateString("en-US", {
     month: "short",
@@ -39,39 +43,46 @@ export function VideoCard({ video }: { video: VideoWithUser }) {
           />
         )}
 
+        <span className="absolute top-2 left-2 z-10 rounded-md bg-black/75 px-2 py-0.5 text-[10px] font-semibold text-zinc-200 backdrop-blur-sm">
+          {video.category}
+        </span>
+
         <div className="relative z-10 flex h-11 w-11 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur-sm transition-transform group-hover:scale-110">
           <PlayIcon size={20} weight="fill" />
         </div>
       </div>
 
-      <div className="flex items-start justify-between gap-2.5">
-        <div className="flex items-start gap-3 min-w-0">
-          {video.user.image ? (
-            <Image
-              src={video.user.image}
-              alt={channelName}
-              width={36}
-              height={36}
-              className="mt-0.5 h-9 w-9 shrink-0 rounded-full border border-zinc-800 object-cover"
-            />
-          ) : (
-            <span className="mt-0.5 h-9 w-9 shrink-0 rounded-full bg-emerald-500 flex items-center justify-center text-xs font-bold text-black">
-              {channelName.charAt(0).toUpperCase()}
-            </span>
+      <div className="flex items-start gap-3 min-w-0">
+        {video.user.image ? (
+          <Image
+            src={video.user.image}
+            alt={channelName}
+            width={36}
+            height={36}
+            className="mt-0.5 h-9 w-9 shrink-0 rounded-full border border-zinc-800 object-cover"
+          />
+        ) : (
+          <span className="mt-0.5 h-9 w-9 shrink-0 rounded-full bg-emerald-500 flex items-center justify-center text-xs font-bold text-black">
+            {channelName.charAt(0).toUpperCase()}
+          </span>
+        )}
+
+        <div className="flex flex-col min-w-0">
+          <h3 className="line-clamp-2 text-sm font-bold leading-snug text-zinc-100 group-hover:text-emerald-400 transition-colors">
+            {video.title}
+          </h3>
+          <p className="mt-1 text-xs text-zinc-400">{channelName}</p>
+          <p className="text-xs text-zinc-500">
+            {formatViews(video.views)} {video.views === 1 ? "view" : "views"}{" "}
+            &bull; {uploadedAt}
+          </p>
+          {aiReason && (
+            <p className="mt-1.5 inline-flex w-fit items-center gap-1 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-medium text-emerald-300">
+              <SparkleIcon size={11} weight="fill" />
+              <span className="line-clamp-1">{aiReason}</span>
+            </p>
           )}
-
-          <div className="flex flex-col min-w-0">
-            <h3 className="line-clamp-2 text-sm font-bold leading-snug text-zinc-100 group-hover:text-emerald-400 transition-colors">
-              {video.title}
-            </h3>
-            <p className="mt-1 text-xs text-zinc-400">{channelName}</p>
-            <p className="text-xs text-zinc-500">{uploadedAt}</p>
-          </div>
         </div>
-
-        <span className="text-zinc-500 hover:text-zinc-200 p-1">
-          <DotsThreeVerticalIcon size={18} weight="bold" />
-        </span>
       </div>
     </Link>
   );

@@ -1,10 +1,17 @@
-/** biome-ignore-all assist/source/organizeImports: <ignoring extension> */
 "use server";
 
-import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { checkCooldown } from "@/lib/rate-limit";
+import { INPUT_LIMITS } from "@/lib/validation";
+
+export type VideoReaction = "like" | "dislike" | null;
+
+export type SetVideoReactionResult =
+  | { reaction: VideoReaction; likeCount: number; dislikeCount: number }
+  | { error: "UNAUTHENTICATED" | "NOT_FOUND" | "INVALID" | "UNKNOWN" };
 
 export type ToggleLikeResult =
   | { liked: boolean; likeCount: number }
@@ -12,12 +19,25 @@ export type ToggleLikeResult =
 
 export type CommentActionResult =
   | { success: true }
-  | { error: "UNAUTHENTICATED" | "EMPTY_CONTENT" | "NOT_FOUND" | "FORBIDDEN" | "UNKNOWN" };
+  | {
+      error:
+        | "UNAUTHENTICATED"
+        | "EMPTY_CONTENT"
+        | "TOO_LONG"
+        | "RATE_LIMITED"
+        | "NOT_FOUND"
+        | "FORBIDDEN"
+        | "UNKNOWN";
+    };
 
-// 1. Toggle Like on a Video
-export async function toggleVideoLikeAction(
+export async function setVideoReactionAction(
   videoId: string,
-): Promise<ToggleLikeResult> {
+  target: "like" | "dislike",
+): Promise<SetVideoReactionResult> {
+  if (target !== "like" && target !== "dislike") {
+    return { error: "INVALID" };
+  }
+
   const session = await auth.api.getSession({
     headers: await headers(),
   });
@@ -39,41 +59,68 @@ export async function toggleVideoLikeAction(
     userId: session.user.id,
     videoId: video.id,
   };
+  const wantDislike = target === "dislike";
 
   try {
-    const existing = await prisma.videoLike.findUnique({
-      where: { userId_videoId: key },
-      select: { id: true },
-    });
+    const { reaction, likeCount, dislikeCount } = await prisma.$transaction(
+      async (tx) => {
+        const existing = await tx.videoLike.findUnique({
+          where: { userId_videoId: key },
+          select: { id: true, isDislike: true },
+        });
 
-    let liked: boolean;
+        let nextReaction: VideoReaction;
 
-    if (existing) {
-      await prisma.videoLike.delete({
-        where: { userId_videoId: key },
-      });
-      liked = false;
-    } else {
-      await prisma.videoLike.create({
-        data: key,
-      });
-      liked = true;
-    }
+        if (existing) {
+          if (existing.isDislike === wantDislike) {
+            await tx.videoLike.delete({
+              where: { userId_videoId: key },
+            });
+            nextReaction = null;
+          } else {
+            await tx.videoLike.update({
+              where: { userId_videoId: key },
+              data: { isDislike: wantDislike },
+            });
+            nextReaction = target;
+          }
+        } else {
+          await tx.videoLike.create({
+            data: { ...key, isDislike: wantDislike },
+          });
+          nextReaction = target;
+        }
 
-    const likeCount = await prisma.videoLike.count({
-      where: { videoId: video.id },
-    });
+        const [likes, dislikes] = await Promise.all([
+          tx.videoLike.count({
+            where: { videoId: video.id, isDislike: false },
+          }),
+          tx.videoLike.count({
+            where: { videoId: video.id, isDislike: true },
+          }),
+          tx.aiFeedCache.deleteMany({
+            where: { userId: session.user.id },
+          }),
+        ]);
+
+        return {
+          reaction: nextReaction,
+          likeCount: likes,
+          dislikeCount: dislikes,
+        };
+      },
+    );
 
     revalidatePath(`/watch/${video.id}`);
     revalidatePath("/liked");
 
-    return { liked, likeCount };
-  } catch {
+    return { reaction, likeCount, dislikeCount };
+  } catch (err) {
+    console.error("[setVideoReactionAction] failed:", err);
     return { error: "UNKNOWN" };
   }
 }
 
-// 2. Add a Comment or Reply (pass parentId for replies)
 export async function addCommentAction(
   videoId: string,
   content: string,
@@ -92,6 +139,15 @@ export async function addCommentAction(
     return { error: "EMPTY_CONTENT" };
   }
 
+  if (trimmed.length > INPUT_LIMITS.COMMENT_MAX) {
+    return { error: "TOO_LONG" };
+  }
+
+  const waitSeconds = checkCooldown(`comment:${session.user.id}`, 2_000);
+  if (waitSeconds > 0) {
+    return { error: "RATE_LIMITED" };
+  }
+
   try {
     const video = await prisma.video.findUnique({
       where: { id: videoId },
@@ -105,14 +161,13 @@ export async function addCommentAction(
     if (parentId) {
       const parent = await prisma.comment.findUnique({
         where: { id: parentId },
-        select: { id: true, parentId: true },
+        select: { id: true, parentId: true, videoId: true },
       });
 
-      if (!parent) {
+      if (!parent || parent.videoId !== video.id) {
         return { error: "NOT_FOUND" };
       }
 
-      // Flatten nested replies to 1 level deep 
       const targetParentId = parent.parentId ?? parent.id;
 
       await prisma.comment.create({
@@ -136,12 +191,12 @@ export async function addCommentAction(
 
     revalidatePath(`/watch/${video.id}`);
     return { success: true };
-  } catch {
+  } catch (err) {
+    console.error("[addCommentAction] failed:", err);
     return { error: "UNKNOWN" };
   }
 }
 
-// 3. Delete Own Comment / Reply
 export async function deleteCommentAction(
   commentId: string,
 ): Promise<CommentActionResult> {
@@ -173,12 +228,12 @@ export async function deleteCommentAction(
 
     revalidatePath(`/watch/${comment.videoId}`);
     return { success: true };
-  } catch {
+  } catch (err) {
+    console.error("[deleteCommentAction] failed:", err);
     return { error: "UNKNOWN" };
   }
 }
 
-// 4. Toggle Like on a Comment or Reply
 export async function toggleCommentLikeAction(
   commentId: string,
 ): Promise<ToggleLikeResult> {
@@ -205,33 +260,38 @@ export async function toggleCommentLikeAction(
   };
 
   try {
-    const existing = await prisma.commentLike.findUnique({
-      where: { userId_commentId: key },
-      select: { id: true },
-    });
-
-    let liked: boolean;
-
-    if (existing) {
-      await prisma.commentLike.delete({
+    const { liked, likeCount } = await prisma.$transaction(async (tx) => {
+      const existing = await tx.commentLike.findUnique({
         where: { userId_commentId: key },
+        select: { id: true },
       });
-      liked = false;
-    } else {
-      await prisma.commentLike.create({
-        data: key,
-      });
-      liked = true;
-    }
 
-    const likeCount = await prisma.commentLike.count({
-      where: { commentId: comment.id },
+      let nextLiked: boolean;
+
+      if (existing) {
+        await tx.commentLike.delete({
+          where: { userId_commentId: key },
+        });
+        nextLiked = false;
+      } else {
+        await tx.commentLike.create({
+          data: key,
+        });
+        nextLiked = true;
+      }
+
+      const count = await tx.commentLike.count({
+        where: { commentId: comment.id },
+      });
+
+      return { liked: nextLiked, likeCount: count };
     });
 
     revalidatePath(`/watch/${comment.videoId}`);
 
     return { liked, likeCount };
-  } catch {
+  } catch (err) {
+    console.error("[toggleCommentLikeAction] failed:", err);
     return { error: "UNKNOWN" };
   }
 }

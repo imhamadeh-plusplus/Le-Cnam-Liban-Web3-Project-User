@@ -1,11 +1,10 @@
-/** biome-ignore-all lint/style/useImportType: <ignoring extension> */
-/** biome-ignore-all assist/source/organizeImports: <ignoring extension> */
-import { Suspense } from "react";
+import { MagnifyingGlassIcon } from "@phosphor-icons/react/dist/ssr";
 import Image from "next/image";
 import Link from "next/link";
-import { MagnifyingGlassIcon } from "@phosphor-icons/react/dist/ssr";
+import { Suspense } from "react";
 import { VideoCard } from "@/components/Video-card";
 import { prisma } from "@/lib/prisma";
+import { INPUT_LIMITS, PUBLIC_USER_SELECT } from "@/lib/validation";
 
 interface SearchPageProps {
   searchParams: Promise<{ q?: string }>;
@@ -13,7 +12,7 @@ interface SearchPageProps {
 
 async function SearchResults({ searchParams }: SearchPageProps) {
   const { q } = await searchParams;
-  const query = (q ?? "").trim();
+  const query = (q ?? "").trim().slice(0, INPUT_LIMITS.SEARCH_QUERY_MAX);
 
   if (!query) {
     return (
@@ -27,18 +26,23 @@ async function SearchResults({ searchParams }: SearchPageProps) {
     );
   }
 
+  const normalizedTag = query.toLowerCase().replace(/^#+/, "");
+
   const [videos, channels] = await Promise.all([
     prisma.video.findMany({
       where: {
         OR: [
           { title: { contains: query, mode: "insensitive" } },
           { description: { contains: query, mode: "insensitive" } },
+          { category: { contains: query, mode: "insensitive" } },
+          ...(normalizedTag ? [{ tags: { has: normalizedTag } }] : []),
           { user: { name: { contains: query, mode: "insensitive" } } },
           { user: { username: { contains: query, mode: "insensitive" } } },
         ],
       },
       orderBy: { createdAt: "desc" },
-      include: { user: true },
+      include: { user: { select: PUBLIC_USER_SELECT } },
+      take: 36,
     }),
     prisma.user.findMany({
       where: {
@@ -68,8 +72,8 @@ async function SearchResults({ searchParams }: SearchPageProps) {
           <span className="text-emerald-400">&ldquo;{query}&rdquo;</span>
         </h1>
         <p className="mt-1 text-xs text-zinc-400">
-          {channels.length} {channels.length === 1 ? "channel" : "channels"} •{" "}
-          {videos.length} {videos.length === 1 ? "video" : "videos"}
+          {channels.length} {channels.length === 1 ? "channel" : "channels"}{" "}
+          &bull; {videos.length} {videos.length === 1 ? "video" : "videos"}
         </p>
       </div>
 
@@ -80,7 +84,7 @@ async function SearchResults({ searchParams }: SearchPageProps) {
             No matches found
           </p>
           <p className="mt-1 text-xs text-zinc-500">
-            Try searching for a different video title or channel name.
+            Try searching for a different video title, tag, or channel name.
           </p>
         </div>
       ) : (
@@ -143,9 +147,7 @@ async function SearchResults({ searchParams }: SearchPageProps) {
 export default function SearchPage({ searchParams }: SearchPageProps) {
   return (
     <Suspense
-      fallback={
-        <div className="p-6 text-sm text-zinc-400">Searching...</div>
-      }
+      fallback={<div className="p-6 text-sm text-zinc-400">Searching...</div>}
     >
       <SearchResults searchParams={searchParams} />
     </Suspense>

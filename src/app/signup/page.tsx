@@ -1,20 +1,17 @@
-/** biome-ignore-all lint/a11y/noLabelWithoutControl: <ignoring extension> */
-/** biome-ignore-all lint/suspicious/noExplicitAny: <ignoring extension> */
-/** biome-ignore-all assist/source/organizeImports: <ignoring extension> */
-/** biome-ignore-all lint/style/useImportType: <ignoring extension> */
 "use client";
 
-import { useState, FormEvent } from "react";
-import { useRouter } from "next/navigation";
+import {
+  CircleNotchIcon,
+  EyeIcon,
+  EyeSlashIcon,
+  WarningCircleIcon,
+} from "@phosphor-icons/react";
 import Image from "next/image";
 import Link from "next/link";
-import {
-  WarningCircle,
-  Eye,
-  EyeSlash,
-  CircleNotch,
-} from "@phosphor-icons/react";
+import { useRouter } from "next/navigation";
+import { type SubmitEvent, useState } from "react";
 import { authClient } from "@/lib/auth-client";
+import { INPUT_LIMITS } from "@/lib/validation";
 
 export default function SignUpPage() {
   const router = useRouter();
@@ -25,7 +22,7 @@ export default function SignUpPage() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
-  async function handleSubmit(e: FormEvent) {
+  async function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
     setError(null);
 
@@ -33,16 +30,19 @@ export default function SignUpPage() {
       .trim()
       .toLowerCase()
       .replace(/[^a-z0-9_]/g, "");
-    if (cleanUsername.length < 3) {
+    if (
+      cleanUsername.length < INPUT_LIMITS.USERNAME_MIN ||
+      cleanUsername.length > INPUT_LIMITS.USERNAME_MAX
+    ) {
       setError(
-        "Username must be at least 3 characters (letters, numbers, or _)",
+        `Username must be ${INPUT_LIMITS.USERNAME_MIN} to ${INPUT_LIMITS.USERNAME_MAX} characters (letters, numbers, or _).`,
       );
       return;
     }
 
     setLoading(true);
 
-    const { error } = await (authClient.signUp.email as any)({
+    const { error } = await authClient.signUp.email({
       name: cleanUsername,
       username: cleanUsername,
       email,
@@ -70,7 +70,7 @@ export default function SignUpPage() {
               alt="Watchly"
               width={160}
               height={44}
-              priority
+              preload
               className="h-10 w-auto object-contain"
             />
           </Link>
@@ -89,7 +89,7 @@ export default function SignUpPage() {
             role="alert"
             className="flex items-center gap-2.5 rounded-xl bg-red-950/50 border border-red-900/50 px-4 py-3 text-sm text-red-400"
           >
-            <WarningCircle weight="bold" className="w-4 h-4 shrink-0" />
+            <WarningCircleIcon weight="bold" className="w-4 h-4 shrink-0" />
             <span>{error}</span>
           </div>
         )}
@@ -106,6 +106,8 @@ export default function SignUpPage() {
               id="username"
               type="text"
               required
+              minLength={INPUT_LIMITS.USERNAME_MIN}
+              maxLength={INPUT_LIMITS.USERNAME_MAX}
               autoComplete="username"
               placeholder="e.g. sero"
               value={username}
@@ -113,7 +115,8 @@ export default function SignUpPage() {
               className="w-full rounded-xl border border-zinc-800 bg-black px-3.5 py-2.5 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-zinc-400 focus:outline-none focus:ring-2 focus:ring-white/10 transition"
             />
             <p className="text-xs text-zinc-500">
-              At least 3 characters using letters, numbers, or underscores.
+              {INPUT_LIMITS.USERNAME_MIN} to {INPUT_LIMITS.USERNAME_MAX}{" "}
+              characters using letters, numbers, or underscores.
             </p>
           </div>
 
@@ -162,9 +165,9 @@ export default function SignUpPage() {
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-200 transition cursor-pointer"
               >
                 {showPassword ? (
-                  <EyeSlash className="w-4 h-4" />
+                  <EyeSlashIcon className="w-4 h-4" />
                 ) : (
-                  <Eye className="w-4 h-4" />
+                  <EyeIcon className="w-4 h-4" />
                 )}
               </button>
             </div>
@@ -175,7 +178,7 @@ export default function SignUpPage() {
             disabled={loading}
             className="w-full mt-2 flex items-center justify-center gap-2 rounded-full bg-white hover:bg-zinc-200 active:scale-[0.99] text-black font-bold text-sm py-2.5 px-4 disabled:opacity-50 disabled:pointer-events-none transition cursor-pointer"
           >
-            {loading && <CircleNotch className="w-4 h-4 animate-spin" />}
+            {loading && <CircleNotchIcon className="w-4 h-4 animate-spin" />}
             {loading ? "Creating account..." : "Create Account"}
           </button>
         </form>

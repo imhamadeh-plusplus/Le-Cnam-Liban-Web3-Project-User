@@ -16,6 +16,7 @@ model User {
   image         String?
   bio           String?
   banner        String?
+  role          String         @default("USER")
   createdAt     DateTime       @default(now())
   updatedAt     DateTime       @updatedAt
   sessions      Session[]
@@ -26,6 +27,8 @@ model User {
   videoLikes    VideoLike[]
   comments      Comment[]
   commentLikes  CommentLike[]
+  watchHistory  WatchHistory[]
+  aiFeedCache   AiFeedCache?
 
   @@unique([email])
   @@map("user")
@@ -80,16 +83,23 @@ model Verification {
 }
 
 model Video {
-  id           String      @id @default(cuid())
+  id           String         @id @default(cuid())
   title        String
   description  String?
   videoUrl     String
   thumbnailUrl String?
+  category     String         @default("General")
+  tags         String[]       @default([])
+  views        Int            @default(0)
   userId       String
-  user         User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user         User           @relation(fields: [userId], references: [id], onDelete: Cascade)
   likes        VideoLike[]
   comments     Comment[]
-  createdAt    DateTime    @default(now())
+  watchHistory WatchHistory[]
+  createdAt    DateTime       @default(now())
+
+  @@index([category])
+  @@index([userId])
 }
 
 model Subscription {
@@ -110,6 +120,7 @@ model VideoLike {
   id        String   @id @default(cuid())
   userId    String
   videoId   String
+  isDislike Boolean  @default(false)
   createdAt DateTime @default(now())
 
   user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -152,4 +163,27 @@ model CommentLike {
   @@unique([userId, commentId])
   @@index([userId])
   @@index([commentId])
+}
+
+model WatchHistory {
+  id        String   @id @default(cuid())
+  userId    String
+  videoId   String
+  watchedAt DateTime @default(now())
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  video Video @relation(fields: [videoId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, videoId])
+  @@index([userId, watchedAt])
+  @@index([videoId])
+}
+
+model AiFeedCache {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  itemsJson String
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
