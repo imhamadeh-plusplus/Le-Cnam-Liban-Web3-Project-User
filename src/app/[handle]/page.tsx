@@ -1,9 +1,7 @@
-import { PlusIcon } from "@phosphor-icons/react/dist/ssr";
+/** biome-ignore-all lint/performance/noImgElement: <ignoring-extension> */
 import { headers } from "next/headers";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { AvatarUploader, BannerUploader } from "@/components/AvatarUploader";
 import { EditProfileForm } from "@/components/Edit-profile-form";
 import { SubscribeButton } from "@/components/Subscribe-button";
 import { VideoCard } from "@/components/Video-card";
@@ -49,6 +47,7 @@ async function HandleChannelContent({
     notFound();
   }
 
+  const handleUsername = profileUser.username ?? username;
   const isOwner = session?.user.id === profileUser.id;
 
   const existingSub =
@@ -69,35 +68,49 @@ async function HandleChannelContent({
   const publicChannelUser = {
     id: profileUser.id,
     name: profileUser.name,
-    username: profileUser.username,
+    username: handleUsername,
     image: profileUser.image,
   };
 
   return (
     <main className="flex-1">
-      <BannerUploader
-        currentBanner={profileUser.banner}
-        name={profileUser.name}
-        isOwner={isOwner}
-      />
+      {/* Clean Display Banner */}
+      <div className="relative h-44 w-full overflow-hidden bg-zinc-900 sm:h-52">
+        {profileUser.banner ? (
+          <img
+            src={profileUser.banner}
+            alt={`${profileUser.name} banner`}
+            className="h-full w-full object-cover"
+          />
+        ) : (
+          <div className="h-full w-full bg-linear-to-r from-zinc-900 via-zinc-800/40 to-zinc-900" />
+        )}
+      </div>
 
-      <div className="mx-auto max-w-6xl px-6 pb-6 border-b border-zinc-800">
-        <div className="flex flex-col gap-4 pt-4 sm:flex-row sm:items-start sm:justify-between">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
-            <div className="relative z-10 -mt-16 shrink-0">
-              <AvatarUploader
-                currentImage={profileUser.image}
-                name={profileUser.name}
-                isOwner={isOwner}
-              />
+      <div className="mx-auto max-w-6xl border-b border-zinc-800 px-6 pb-6">
+        <div className="flex flex-col gap-4 pt-4 sm:flex-row sm:items-end sm:justify-between">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
+            {/* Clean Display Avatar */}
+            <div className="relative z-10 -mt-16 h-24 w-24 shrink-0 overflow-hidden rounded-full border-4 border-black bg-emerald-500 sm:h-28 sm:w-28">
+              {profileUser.image ? (
+                <img
+                  src={profileUser.image}
+                  alt={profileUser.name}
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <div className="flex h-full w-full items-center justify-center text-3xl font-extrabold text-black">
+                  {profileUser.name.charAt(0).toUpperCase()}
+                </div>
+              )}
             </div>
 
-            <div className="min-w-0">
+            <div className="min-w-0 pb-1">
               <h1 className="text-2xl font-extrabold tracking-tight text-white">
                 {profileUser.name}
               </h1>
               <p className="mt-0.5 text-xs text-zinc-400">
-                @{profileUser.username} •{" "}
+                @{handleUsername} •{" "}
                 {profileUser._count.subscribers.toLocaleString()}{" "}
                 {profileUser._count.subscribers === 1
                   ? "subscriber"
@@ -109,21 +122,14 @@ async function HandleChannelContent({
             </div>
           </div>
 
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex shrink-0 items-center gap-3 pb-1">
             {isOwner ? (
-              <>
-                <EditProfileForm
-                  initialName={profileUser.name}
-                  initialBio={profileUser.bio}
-                />
-                <Link
-                  href="/upload"
-                  className="flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-bold text-black hover:bg-zinc-200 transition-colors"
-                >
-                  <PlusIcon size={16} weight="bold" />
-                  <span>Upload</span>
-                </Link>
-              </>
+              <EditProfileForm
+                initialName={profileUser.name}
+                initialBio={profileUser.bio}
+                currentImage={profileUser.image}
+                currentBanner={profileUser.banner}
+              />
             ) : (
               <SubscribeButton
                 channelId={profileUser.id}
