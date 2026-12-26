@@ -73,13 +73,13 @@ export function SubscribeButton({
       disabled={isPending}
       className={
         optimistic.subscribed
-          ? "flex items-center gap-2 rounded-full border border-zinc-700 bg-zinc-900 px-5 py-2 text-sm font-semibold text-zinc-100 transition-colors hover:border-zinc-500 hover:bg-zinc-800 disabled:opacity-70"
-          : "flex items-center gap-2 rounded-full bg-white px-5 py-2 text-sm font-bold text-black transition-colors hover:bg-zinc-200 disabled:opacity-70"
+          ? "flex items-center gap-2 rounded-full border border-border-strong bg-surface px-5 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-surface-hover disabled:opacity-70"
+          : "flex items-center gap-2 rounded-full bg-pill-active px-5 py-2 text-sm font-bold text-pill-active-fg transition-opacity hover:opacity-90 disabled:opacity-70"
       }
     >
       {optimistic.subscribed ? (
         <>
-          <CheckIcon size={16} weight="bold" className="text-emerald-400" />
+          <CheckIcon size={16} weight="bold" className="text-accent-soft-fg" />
           <span>Subscribed</span>
         </>
       ) : (
@@ -93,8 +93,8 @@ export function SubscribeButton({
         <span
           className={
             optimistic.subscribed
-              ? "ml-0.5 border-l border-zinc-700 pl-2 text-xs text-zinc-400"
-              : "ml-0.5 border-l border-black/20 pl-2 text-xs text-black/70"
+              ? "ml-0.5 border-l border-border-subtle pl-2 text-xs text-muted"
+              : "ml-0.5 border-l border-pill-active-fg/20 pl-2 text-xs text-pill-active-fg/75"
           }
         >
           {optimistic.count.toLocaleString()}

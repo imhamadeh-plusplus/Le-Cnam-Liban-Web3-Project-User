@@ -22,7 +22,7 @@ export function SignOutButton() {
     <button
       type="button"
       onClick={handleSignOut}
-      className="inline-flex items-center gap-1.5 rounded-full border border-zinc-800 bg-zinc-900 px-3.5 py-1.5 text-xs font-semibold text-zinc-300 transition hover:border-zinc-600 hover:text-white"
+      className="inline-flex items-center gap-1.5 rounded-full border border-border-subtle bg-surface px-3.5 py-1.5 text-xs font-semibold text-secondary transition hover:border-border-strong hover:text-foreground"
     >
       <SignOutIcon size={14} weight="bold" />
       <span>Sign Out</span>

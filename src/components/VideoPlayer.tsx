@@ -232,7 +232,7 @@ export function VideoPlayer({
   return (
     <div
       ref={containerRef}
-      className="group relative flex h-full w-full items-center justify-center bg-black select-none"
+      className="group relative flex h-full w-full items-center justify-center bg-canvas select-none"
     >
       <video
         ref={videoRef}
@@ -264,16 +264,16 @@ export function VideoPlayer({
           type="button"
           onClick={togglePlay}
           aria-label="Play video"
-          className="absolute inset-0 flex items-center justify-center bg-black/25 transition"
+          className="absolute inset-0 flex items-center justify-center bg-canvas/25 transition"
         >
-          <span className="flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500/90 text-black shadow-xl backdrop-blur-sm transition-transform hover:scale-105">
+          <span className="flex h-16 w-16 items-center justify-center rounded-full bg-accent/90 text-accent-ink shadow-xl backdrop-blur-sm transition-transform hover:scale-105">
             <PlayIcon size={28} weight="fill" />
           </span>
         </button>
       )}
 
       <div
-        className={`absolute inset-x-0 bottom-0 bg-linear-to-t from-black/95 via-black/70 to-transparent px-4 pt-8 pb-3 transition-opacity duration-200 ${
+        className={`absolute inset-x-0 bottom-0 bg-linear-to-t from-canvas/95 via-canvas/70 to-transparent px-4 pt-8 pb-3 transition-opacity duration-200 ${
           showControls || !isPlaying
             ? "opacity-100"
             : "pointer-events-none opacity-0"
@@ -289,19 +289,19 @@ export function VideoPlayer({
             onChange={(e) => handleSeek(Number(e.target.value))}
             aria-label="Seek video"
             style={{
-              background: `linear-gradient(to right, #10b981 ${progressPercent}%, #3f3f46 ${progressPercent}%)`,
+              background: `linear-gradient(to right, var(--accent) ${progressPercent}%, var(--border-strong) ${progressPercent}%)`,
             }}
-            className="h-1.5 w-full cursor-pointer appearance-none rounded-full accent-emerald-400 hover:h-2 transition-all"
+            className="h-1.5 w-full cursor-pointer appearance-none rounded-full accent-accent transition-all hover:h-2"
           />
         </div>
 
-        <div className="flex items-center justify-between gap-3 text-zinc-100">
+        <div className="flex items-center justify-between gap-3 text-foreground">
           <div className="flex items-center gap-2.5">
             <button
               type="button"
               onClick={togglePlay}
               aria-label={isPlaying ? "Pause" : "Play"}
-              className="rounded-lg p-1.5 hover:bg-white/10 transition"
+              className="rounded-lg p-1.5 transition hover:bg-surface-hover/60"
             >
               {isPlaying ? (
                 <PauseIcon size={18} weight="fill" />
@@ -315,7 +315,7 @@ export function VideoPlayer({
               onClick={() => skip(-10)}
               title="Back 10s (J)"
               aria-label="Rewind 10 seconds"
-              className="rounded-lg p-1.5 text-zinc-300 hover:bg-white/10 hover:text-white transition"
+              className="rounded-lg p-1.5 text-secondary transition hover:bg-surface-hover/60 hover:text-foreground"
             >
               <RewindIcon size={17} weight="fill" />
             </button>
@@ -325,7 +325,7 @@ export function VideoPlayer({
               onClick={() => skip(10)}
               title="Forward 10s (L)"
               aria-label="Fast forward 10 seconds"
-              className="rounded-lg p-1.5 text-zinc-300 hover:bg-white/10 hover:text-white transition"
+              className="rounded-lg p-1.5 text-secondary transition hover:bg-surface-hover/60 hover:text-foreground"
             >
               <FastForwardIcon size={17} weight="fill" />
             </button>
@@ -335,7 +335,7 @@ export function VideoPlayer({
                 type="button"
                 onClick={toggleMute}
                 aria-label={isMuted || volume === 0 ? "Unmute" : "Mute"}
-                className="rounded-lg p-1.5 text-zinc-300 hover:bg-white/10 hover:text-white transition"
+                className="rounded-lg p-1.5 text-secondary transition hover:bg-surface-hover/60 hover:text-foreground"
               >
                 {isMuted || volume === 0 ? (
                   <SpeakerSlashIcon size={18} weight="fill" />
@@ -351,11 +351,11 @@ export function VideoPlayer({
                 value={isMuted ? 0 : volume}
                 onChange={(e) => handleVolumeChange(Number(e.target.value))}
                 aria-label="Volume"
-                className="hidden w-16 cursor-pointer accent-emerald-400 sm:block"
+                className="hidden w-16 cursor-pointer accent-accent sm:block"
               />
             </div>
 
-            <span className="ml-1 font-mono text-xs text-zinc-300">
+            <span className="ml-1 font-mono text-xs text-secondary">
               {formatTime(currentTime)} / {formatTime(duration)}
             </span>
           </div>
@@ -365,7 +365,7 @@ export function VideoPlayer({
               type="button"
               onClick={cycleSpeed}
               title="Playback speed"
-              className="rounded-md border border-zinc-700 bg-zinc-900/80 px-2 py-0.5 text-xs font-bold text-zinc-200 hover:border-emerald-500 hover:text-emerald-400 transition"
+              className="rounded-md border border-border-strong bg-surface/80 px-2 py-0.5 text-xs font-bold text-secondary transition hover:border-accent hover:text-accent-soft-fg"
             >
               {playbackRate}x
             </button>
@@ -374,7 +374,7 @@ export function VideoPlayer({
               type="button"
               onClick={() => void toggleFullscreen()}
               aria-label={isFullscreen ? "Exit fullscreen" : "Fullscreen"}
-              className="rounded-lg p-1.5 text-zinc-300 hover:bg-white/10 hover:text-white transition"
+              className="rounded-lg p-1.5 text-secondary transition hover:bg-surface-hover/60 hover:text-foreground"
             >
               {isFullscreen ? (
                 <CornersInIcon size={18} weight="bold" />

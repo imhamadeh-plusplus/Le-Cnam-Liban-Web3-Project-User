@@ -178,7 +178,7 @@ async function WatchContent({ params }: WatchPageProps) {
       <div className="mb-4">
         <Link
           href="/"
-          className="inline-flex items-center gap-2 text-xs font-medium text-zinc-400 transition-colors hover:text-emerald-400"
+          className="inline-flex items-center gap-2 text-xs font-medium text-muted transition-colors hover:text-accent-soft-fg"
         >
           <ArrowLeftIcon size={16} weight="bold" />
           Back to feed
@@ -187,7 +187,7 @@ async function WatchContent({ params }: WatchPageProps) {
 
       <div className="grid grid-cols-1 gap-6 md:grid-cols-[minmax(0,1fr)_280px] lg:grid-cols-[minmax(0,1fr)_310px] items-start">
         <div className="min-w-0 w-full">
-          <div className="relative aspect-video w-full overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950">
+          <div className="relative aspect-video w-full overflow-hidden rounded-xl border border-border-subtle bg-surface">
             <VideoPlayer
               key={video.id}
               videoId={video.id}
@@ -198,24 +198,24 @@ async function WatchContent({ params }: WatchPageProps) {
 
           <div className="mt-4">
             <div className="flex flex-wrap items-start justify-between gap-3">
-              <h1 className="text-xl font-bold leading-snug text-zinc-100">
+              <h1 className="text-xl font-bold leading-snug text-foreground">
                 {video.title}
               </h1>
               {isOwner && (
                 <Link
                   href="/studio"
-                  className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-400 hover:bg-emerald-500/20 transition"
+                  className="rounded-full border border-accent/30 bg-accent-soft px-3 py-1 text-xs font-medium text-accent-soft-fg transition hover:opacity-90"
                 >
                   Edit in Studio
                 </Link>
               )}
             </div>
 
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-4 border-y border-zinc-800 py-3.5">
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-4 border-y border-border-subtle py-3.5">
               <div className="flex flex-wrap items-center gap-4">
                 <Link
                   href={channelHref}
-                  className="flex items-center gap-3 group"
+                  className="group flex items-center gap-3"
                 >
                   {video.user.image ? (
                     <Image
@@ -223,19 +223,19 @@ async function WatchContent({ params }: WatchPageProps) {
                       alt={video.user.name}
                       width={40}
                       height={40}
-                      className="h-10 w-10 shrink-0 rounded-full border border-zinc-800 object-cover"
+                      className="h-10 w-10 shrink-0 rounded-full border border-border-subtle object-cover"
                     />
                   ) : (
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-500 text-sm font-bold text-black">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-bold text-accent-ink">
                       {video.user.name.charAt(0).toUpperCase()}
                     </span>
                   )}
 
                   <div>
-                    <p className="text-sm font-semibold text-zinc-100 group-hover:text-emerald-400 transition-colors">
+                    <p className="text-sm font-semibold text-foreground transition-colors group-hover:text-accent-soft-fg">
                       {video.user.name}
                     </p>
-                    <p className="text-xs text-zinc-400">
+                    <p className="text-xs text-muted">
                       {subCount.toLocaleString()}{" "}
                       {subCount === 1 ? "subscriber" : "subscribers"}
                     </p>
@@ -263,24 +263,24 @@ async function WatchContent({ params }: WatchPageProps) {
               </div>
             </div>
 
-            <div className="mt-4 rounded-xl border border-zinc-800 bg-zinc-950 p-4">
-              <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-zinc-300">
+            <div className="mt-4 rounded-xl border border-border-subtle bg-surface p-4">
+              <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-secondary">
                 <span>
                   {formatViews(video.views)}{" "}
                   {video.views === 1 ? "view" : "views"}
                 </span>
-                <span className="text-zinc-600">&bull;</span>
+                <span className="text-muted">&bull;</span>
                 <span>{uploadedAt}</span>
-                <span className="text-zinc-600">&bull;</span>
+                <span className="text-muted">&bull;</span>
                 <Link
                   href={`/?category=${encodeURIComponent(video.category)}`}
-                  className="rounded-full border border-zinc-700 bg-zinc-900 px-2.5 py-0.5 text-[11px] text-emerald-400 hover:border-emerald-500"
+                  className="rounded-full border border-border-strong bg-canvas px-2.5 py-0.5 text-[11px] text-accent-soft-fg hover:border-accent"
                 >
                   {video.category}
                 </Link>
               </div>
 
-              <p className="mt-2.5 whitespace-pre-line text-sm text-zinc-300">
+              <p className="mt-2.5 whitespace-pre-line text-sm text-secondary">
                 {video.description || "No description provided."}
               </p>
 
@@ -290,7 +290,7 @@ async function WatchContent({ params }: WatchPageProps) {
                     <Link
                       key={tag}
                       href={`/search?q=${encodeURIComponent(tag)}`}
-                      className="rounded-full border border-zinc-800 bg-black px-2.5 py-0.5 text-xs text-emerald-400 hover:border-emerald-500/50 transition"
+                      className="rounded-full border border-border-subtle bg-canvas px-2.5 py-0.5 text-xs text-accent-soft-fg transition hover:border-accent/50"
                     >
                       #{tag}
                     </Link>
@@ -308,12 +308,12 @@ async function WatchContent({ params }: WatchPageProps) {
         </div>
 
         <aside className="min-w-0 w-full">
-          <h2 className="mb-4 text-sm font-bold text-zinc-200">
+          <h2 className="mb-4 text-sm font-bold text-secondary">
             Up Next ({relatedVideos.length})
           </h2>
 
           {relatedVideos.length === 0 ? (
-            <p className="rounded-xl border border-dashed border-zinc-800 p-6 text-center text-xs text-zinc-500">
+            <p className="rounded-xl border border-dashed border-border-subtle p-6 text-center text-xs text-muted">
               No other videos uploaded yet.
             </p>
           ) : (
@@ -335,9 +335,7 @@ async function WatchContent({ params }: WatchPageProps) {
 export default function WatchPage({ params }: WatchPageProps) {
   return (
     <Suspense
-      fallback={
-        <div className="p-6 text-sm text-zinc-400">Loading video...</div>
-      }
+      fallback={<div className="p-6 text-sm text-muted">Loading video...</div>}
     >
       <WatchContent params={params} />
     </Suspense>

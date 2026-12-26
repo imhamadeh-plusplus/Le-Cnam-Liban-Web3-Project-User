@@ -1,4 +1,4 @@
-/** biome-ignore-all lint/performance/noImgElement: <ignoring-extension> */
+/** biome-ignore-all lint/performance/noImgElement: <ignoring extension> */
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -74,7 +74,7 @@ async function HandleChannelContent({
 
   return (
     <main className="flex-1">
-      <div className="relative h-44 w-full overflow-hidden bg-zinc-900 sm:h-52">
+      <div className="relative h-44 w-full overflow-hidden bg-surface sm:h-52">
         {profileUser.banner ? (
           <img
             src={profileUser.banner}
@@ -82,14 +82,14 @@ async function HandleChannelContent({
             className="h-full w-full object-cover"
           />
         ) : (
-          <div className="h-full w-full bg-linear-to-r from-zinc-900 via-zinc-800/40 to-zinc-900" />
+          <div className="h-full w-full bg-linear-to-r from-surface via-surface-hover/50 to-surface" />
         )}
       </div>
 
-      <div className="mx-auto max-w-6xl border-b border-zinc-800 px-6 pb-6">
+      <div className="mx-auto max-w-6xl border-b border-border-subtle px-6 pb-6">
         <div className="flex flex-col gap-4 pt-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
-            <div className="relative z-10 -mt-16 h-24 w-24 shrink-0 overflow-hidden rounded-full border-4 border-black bg-emerald-500 sm:h-28 sm:w-28">
+            <div className="relative z-10 -mt-16 h-24 w-24 shrink-0 overflow-hidden rounded-full border-4 border-canvas bg-accent sm:h-28 sm:w-28">
               {profileUser.image ? (
                 <img
                   src={profileUser.image}
@@ -97,17 +97,17 @@ async function HandleChannelContent({
                   className="h-full w-full object-cover"
                 />
               ) : (
-                <div className="flex h-full w-full items-center justify-center text-3xl font-extrabold text-black">
+                <div className="flex h-full w-full items-center justify-center text-3xl font-extrabold text-accent-ink">
                   {profileUser.name.charAt(0).toUpperCase()}
                 </div>
               )}
             </div>
 
             <div className="min-w-0 pb-1">
-              <h1 className="text-2xl font-extrabold tracking-tight text-white">
+              <h1 className="text-2xl font-extrabold tracking-tight text-foreground">
                 {profileUser.name}
               </h1>
-              <p className="mt-0.5 text-xs text-zinc-400">
+              <p className="mt-0.5 text-xs text-muted">
                 @{handleUsername} •{" "}
                 {profileUser._count.subscribers.toLocaleString()}{" "}
                 {profileUser._count.subscribers === 1
@@ -140,18 +140,18 @@ async function HandleChannelContent({
         </div>
 
         {profileUser.bio && (
-          <p className="mt-4 max-w-2xl text-sm leading-relaxed text-zinc-300">
+          <p className="mt-4 max-w-2xl text-sm leading-relaxed text-secondary">
             {profileUser.bio}
           </p>
         )}
       </div>
 
       <div className="mx-auto max-w-6xl p-6">
-        <h2 className="mb-5 text-base font-bold text-white">Videos</h2>
+        <h2 className="mb-5 text-base font-bold text-foreground">Videos</h2>
 
         {profileUser.videos.length === 0 ? (
-          <div className="rounded-2xl border border-zinc-800 bg-zinc-950 p-10 text-center">
-            <p className="text-sm text-zinc-400">
+          <div className="rounded-2xl border border-border-subtle bg-surface p-10 text-center">
+            <p className="text-sm text-muted">
               {isOwner
                 ? "You haven't uploaded any videos yet."
                 : `${profileUser.name} hasn't uploaded any videos yet.`}
@@ -180,7 +180,7 @@ export default function HandleChannelPage({
   return (
     <Suspense
       fallback={
-        <div className="p-6 text-sm text-zinc-400">Loading channel...</div>
+        <div className="p-6 text-sm text-muted">Loading channel...</div>
       }
     >
       <HandleChannelContent params={params} />

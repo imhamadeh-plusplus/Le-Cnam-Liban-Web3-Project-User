@@ -8,24 +8,53 @@ import {
 import { useEffect, useState } from "react";
 import { applyTheme, readThemeCookie, type Theme } from "@/lib/theme";
 
+type DocumentWithViewTransition = Document & {
+  startViewTransition?: (callback: () => void) => { finished: Promise<void> };
+};
+
 export function SettingsClient() {
   const [theme, setTheme] = useState<Theme>("dark");
 
   useEffect(() => {
+    const media = window.matchMedia("(prefers-color-scheme: light)");
     const saved = readThemeCookie();
+
     if (saved) {
       setTheme(saved);
-    } else {
-      const osLight = window.matchMedia(
-        "(prefers-color-scheme: light)",
-      ).matches;
-      setTheme(osLight ? "light" : "dark");
+      return;
     }
+
+    setTheme(media.matches ? "light" : "dark");
+
+    const onSystemChange = (event: MediaQueryListEvent) => {
+      if (readThemeCookie()) return;
+      const next: Theme = event.matches ? "light" : "dark";
+      setTheme(next);
+      document.documentElement.dataset.theme = next;
+    };
+
+    media.addEventListener("change", onSystemChange);
+    return () => media.removeEventListener("change", onSystemChange);
   }, []);
 
   function handleThemeChange(next: Theme) {
-    setTheme(next);
-    applyTheme(next);
+    if (next === theme) return;
+
+    const commit = () => {
+      setTheme(next);
+      applyTheme(next);
+    };
+
+    const doc = document as DocumentWithViewTransition;
+    const reducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+
+    if (doc.startViewTransition && !reducedMotion) {
+      doc.startViewTransition(commit);
+    } else {
+      commit();
+    }
   }
 
   return (

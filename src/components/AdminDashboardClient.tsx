@@ -140,16 +140,16 @@ export function AdminDashboardClient({
 
   return (
     <div className="mx-auto w-full max-w-7xl space-y-8 p-6">
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-800 pb-5">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border-subtle pb-5">
         <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-400">
+          <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-accent/30 bg-accent-soft text-accent-soft-fg">
             <ShieldCheckIcon size={24} weight="fill" />
           </div>
           <div>
-            <h1 className="text-xl font-extrabold tracking-tight text-white">
+            <h1 className="text-xl font-extrabold tracking-tight text-foreground">
               Admin Platform Analytics
             </h1>
-            <p className="text-xs text-zinc-400">
+            <p className="text-xs text-muted">
               Live Neon Postgres metrics + Gemini AI Intelligence
             </p>
           </div>
@@ -159,7 +159,7 @@ export function AdminDashboardClient({
           type="button"
           onClick={handleGenerateReport}
           disabled={reportPending}
-          className="inline-flex items-center gap-2 rounded-full bg-emerald-500 px-5 py-2.5 text-xs font-bold text-black transition hover:bg-emerald-400 disabled:opacity-50"
+          className="inline-flex items-center gap-2 rounded-full bg-accent px-5 py-2.5 text-xs font-bold text-accent-ink transition hover:bg-accent-hover disabled:opacity-50"
         >
           <SparkleIcon size={16} weight="fill" />
           <span>
@@ -184,7 +184,7 @@ export function AdminDashboardClient({
           <button
             type="button"
             onClick={() => setActionError(null)}
-            className="text-red-300 hover:text-white"
+            className="text-red-300 hover:text-foreground"
           >
             Dismiss
           </button>
@@ -192,82 +192,86 @@ export function AdminDashboardClient({
       )}
 
       <section className="grid grid-cols-2 gap-4 lg:grid-cols-5">
-        <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-4">
-          <div className="flex items-center justify-between text-zinc-400">
+        <div className="rounded-xl border border-border-subtle bg-surface p-4">
+          <div className="flex items-center justify-between text-muted">
             <span className="text-xs font-medium">Total Users</span>
             <UsersThreeIcon size={18} />
           </div>
-          <p className="mt-2 text-2xl font-extrabold text-white">
+          <p className="mt-2 text-2xl font-extrabold text-foreground">
             {snapshot.kpis.totalUsers.toLocaleString()}
           </p>
-          <p className="mt-1 text-[11px] text-zinc-500">
+          <p className="mt-1 text-[11px] text-muted">
             {snapshot.kpis.totalSubscriptions} subscriptions
           </p>
         </div>
 
-        <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-4">
-          <div className="flex items-center justify-between text-zinc-400">
+        <div className="rounded-xl border border-border-subtle bg-surface p-4">
+          <div className="flex items-center justify-between text-muted">
             <span className="text-xs font-medium">Total Videos</span>
             <VideoCameraIcon size={18} />
           </div>
-          <p className="mt-2 text-2xl font-extrabold text-white">
+          <p className="mt-2 text-2xl font-extrabold text-foreground">
             {snapshot.kpis.totalVideos.toLocaleString()}
           </p>
-          <p className="mt-1 text-[11px] text-zinc-500">
+          <p className="mt-1 text-[11px] text-muted">
             Across {snapshot.categoryStats.length} categories
           </p>
         </div>
 
-        <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-4">
-          <div className="flex items-center justify-between text-zinc-400">
+        <div className="rounded-xl border border-border-subtle bg-surface p-4">
+          <div className="flex items-center justify-between text-muted">
             <span className="text-xs font-medium">Total Views</span>
             <EyeIcon size={18} />
           </div>
-          <p className="mt-2 text-2xl font-extrabold text-emerald-400">
+          <p className="mt-2 text-2xl font-extrabold text-accent-soft-fg">
             {formatViews(snapshot.kpis.totalViews)}
           </p>
-          <p className="mt-1 text-[11px] text-zinc-500">
+          <p className="mt-1 text-[11px] text-muted">
             {snapshot.kpis.totalViews.toLocaleString()} exact views
           </p>
         </div>
 
-        <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-4">
-          <div className="flex items-center justify-between text-zinc-400">
+        <div className="rounded-xl border border-border-subtle bg-surface p-4">
+          <div className="flex items-center justify-between text-muted">
             <span className="text-xs font-medium">Reactions</span>
             <ThumbsUpIcon size={18} />
           </div>
-          <p className="mt-2 text-2xl font-extrabold text-white">
+          <p className="mt-2 text-2xl font-extrabold text-foreground">
             {snapshot.kpis.totalLikes.toLocaleString()}
           </p>
-          <p className="mt-1 text-[11px] text-zinc-500">
+          <p className="mt-1 text-[11px] text-muted">
             {snapshot.kpis.totalDislikes} dislikes
           </p>
         </div>
 
-        <div className="col-span-2 rounded-xl border border-zinc-800 bg-zinc-950 p-4 lg:col-span-1">
-          <div className="flex items-center justify-between text-zinc-400">
+        <div className="col-span-2 rounded-xl border border-border-subtle bg-surface p-4 lg:col-span-1">
+          <div className="flex items-center justify-between text-muted">
             <span className="text-xs font-medium">Engagement Rate</span>
             <ChartBarIcon size={18} />
           </div>
-          <p className="mt-2 text-2xl font-extrabold text-white">
+          <p className="mt-2 text-2xl font-extrabold text-foreground">
             {snapshot.kpis.engagementRate}%
           </p>
-          <p className="mt-1 text-[11px] text-zinc-500">
+          <p className="mt-1 text-[11px] text-muted">
             {snapshot.kpis.totalComments} comments
           </p>
         </div>
       </section>
 
-      <section className="rounded-2xl border border-emerald-500/25 bg-zinc-950 p-6">
+      <section className="rounded-2xl border border-accent/25 bg-surface p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <SparkleIcon size={20} weight="fill" className="text-emerald-400" />
-            <h2 className="text-base font-bold text-white">
+            <SparkleIcon
+              size={20}
+              weight="fill"
+              className="text-accent-soft-fg"
+            />
+            <h2 className="text-base font-bold text-foreground">
               AI Executive Briefing &amp; Moderation
             </h2>
           </div>
           {reportModel && (
-            <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-medium text-emerald-300">
+            <span className="rounded-full border border-accent/30 bg-accent-soft px-2.5 py-0.5 text-[11px] font-medium text-accent-soft-fg">
               Model: {reportModel}
             </span>
           )}
@@ -281,9 +285,9 @@ export function AdminDashboardClient({
         )}
 
         {!report && !reportPending && (
-          <p className="mt-3 text-sm text-zinc-400">
+          <p className="mt-3 text-sm text-muted">
             Click{" "}
-            <strong className="text-zinc-200">
+            <strong className="text-secondary">
               Generate AI Executive Report
             </strong>{" "}
             above to run Gemini over your live users, videos, views, categories,
@@ -294,57 +298,57 @@ export function AdminDashboardClient({
 
         {reportPending && (
           <div className="mt-4 animate-pulse space-y-3">
-            <div className="h-4 w-3/4 rounded bg-zinc-800" />
-            <div className="h-4 w-1/2 rounded bg-zinc-800" />
+            <div className="h-4 w-3/4 rounded bg-surface-hover" />
+            <div className="h-4 w-1/2 rounded bg-surface-hover" />
             <div className="grid grid-cols-1 gap-3 pt-2 md:grid-cols-3">
-              <div className="h-24 rounded-xl bg-zinc-900" />
-              <div className="h-24 rounded-xl bg-zinc-900" />
-              <div className="h-24 rounded-xl bg-zinc-900" />
+              <div className="h-24 rounded-xl bg-canvas" />
+              <div className="h-24 rounded-xl bg-canvas" />
+              <div className="h-24 rounded-xl bg-canvas" />
             </div>
           </div>
         )}
 
         {report && !reportPending && (
           <div className="mt-5 space-y-6">
-            <div className="flex flex-col gap-4 rounded-xl border border-zinc-800 bg-black p-4 sm:flex-row sm:items-center">
-              <div className="flex h-20 w-20 shrink-0 flex-col items-center justify-center rounded-2xl border border-emerald-500/40 bg-emerald-500/10">
-                <span className="text-2xl font-extrabold text-emerald-400">
+            <div className="flex flex-col gap-4 rounded-xl border border-border-subtle bg-canvas p-4 sm:flex-row sm:items-center">
+              <div className="flex h-20 w-20 shrink-0 flex-col items-center justify-center rounded-2xl border border-accent/40 bg-accent-soft">
+                <span className="text-2xl font-extrabold text-accent-soft-fg">
                   {report.healthScore}
                 </span>
-                <span className="text-[10px] font-semibold uppercase text-emerald-300/80">
+                <span className="text-[10px] font-semibold uppercase text-accent-soft-fg/80">
                   Health
                 </span>
               </div>
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
+                <p className="text-xs font-semibold uppercase tracking-wider text-muted">
                   Executive Summary
                 </p>
-                <p className="mt-1 text-sm leading-relaxed text-zinc-200">
+                <p className="mt-1 text-sm leading-relaxed text-secondary">
                   {report.executiveSummary}
                 </p>
               </div>
             </div>
 
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              <div className="rounded-xl border border-zinc-800 bg-black p-4">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-400">
+              <div className="rounded-xl border border-border-subtle bg-canvas p-4">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-accent-soft-fg">
                   Trending Insights
                 </h3>
-                <ul className="mt-2.5 space-y-2 text-sm text-zinc-300">
+                <ul className="mt-2.5 space-y-2 text-sm text-secondary">
                   {report.trendingInsights.map((insight) => (
                     <li key={insight} className="flex items-start gap-2">
-                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400" />
+                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
                       <span>{insight}</span>
                     </li>
                   ))}
                 </ul>
               </div>
 
-              <div className="rounded-xl border border-zinc-800 bg-black p-4">
+              <div className="rounded-xl border border-border-subtle bg-canvas p-4">
                 <h3 className="text-xs font-bold uppercase tracking-wider text-amber-400">
                   Content Gaps &amp; Opportunities
                 </h3>
-                <ul className="mt-2.5 space-y-2 text-sm text-zinc-300">
+                <ul className="mt-2.5 space-y-2 text-sm text-secondary">
                   {report.contentGaps.map((gap) => (
                     <li key={gap} className="flex items-start gap-2">
                       <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-400" />
@@ -359,39 +363,39 @@ export function AdminDashboardClient({
               {report.recommendations.map((rec) => (
                 <div
                   key={rec.title}
-                  className="rounded-xl border border-zinc-800 bg-black p-4"
+                  className="rounded-xl border border-border-subtle bg-canvas p-4"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <h4 className="text-sm font-bold text-white">
+                    <h4 className="text-sm font-bold text-foreground">
                       {rec.title}
                     </h4>
                     <span
                       className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
                         rec.impact === "High"
-                          ? "bg-emerald-500/15 text-emerald-400"
-                          : "bg-zinc-800 text-zinc-300"
+                          ? "bg-accent-soft text-accent-soft-fg"
+                          : "bg-surface text-secondary"
                       }`}
                     >
                       {rec.impact} Impact
                     </span>
                   </div>
-                  <p className="mt-2 text-xs leading-relaxed text-zinc-400">
+                  <p className="mt-2 text-xs leading-relaxed text-muted">
                     {rec.action}
                   </p>
                 </div>
               ))}
             </div>
 
-            <div className="rounded-xl border border-zinc-800 bg-black p-4">
+            <div className="rounded-xl border border-border-subtle bg-canvas p-4">
               <div className="flex items-center gap-2">
-                <ChatCircleTextIcon size={16} className="text-zinc-400" />
-                <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-300">
+                <ChatCircleTextIcon size={16} className="text-muted" />
+                <h3 className="text-xs font-bold uppercase tracking-wider text-secondary">
                   AI Comment Moderation Scan
                 </h3>
               </div>
 
               {report.moderationFlags.length === 0 ? (
-                <p className="mt-2 flex items-center gap-1.5 text-xs text-emerald-400">
+                <p className="mt-2 flex items-center gap-1.5 text-xs text-accent-soft-fg">
                   <CheckCircleIcon size={15} weight="fill" />
                   All scanned recent comments look healthy — no moderation flags
                   detected.
@@ -406,20 +410,20 @@ export function AdminDashboardClient({
                         className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-red-900/40 bg-red-950/20 px-3 py-2.5 text-xs"
                       >
                         <div className="min-w-0 flex-1">
-                          <span className="font-bold text-zinc-200">
+                          <span className="font-bold text-secondary">
                             {flag.author}
                           </span>{" "}
                           <span className="rounded bg-red-500/20 px-1.5 py-0.5 text-[10px] font-bold uppercase text-red-300">
                             {flag.severity}
                           </span>
-                          <p className="mt-1 text-zinc-300">
+                          <p className="mt-1 text-secondary">
                             &ldquo;{flag.excerpt}&rdquo;
                           </p>
-                          <p className="text-zinc-400">Reason: {flag.reason}</p>
+                          <p className="text-muted">Reason: {flag.reason}</p>
                         </div>
 
                         {isRemoved ? (
-                          <span className="text-xs font-semibold text-zinc-500">
+                          <span className="text-xs font-semibold text-muted">
                             Removed
                           </span>
                         ) : (
@@ -445,12 +449,12 @@ export function AdminDashboardClient({
         )}
       </section>
 
-      <section className="rounded-2xl border border-zinc-800 bg-zinc-950 p-6 space-y-4">
+      <section className="space-y-4 rounded-2xl border border-border-subtle bg-surface p-6">
         <div>
-          <h2 className="text-base font-bold text-white">
+          <h2 className="text-base font-bold text-foreground">
             Ask AI Platform Analyst
           </h2>
-          <p className="text-xs text-zinc-400">
+          <p className="text-xs text-muted">
             Ask natural-language questions about your live Watchly database.
           </p>
         </div>
@@ -462,7 +466,7 @@ export function AdminDashboardClient({
               type="button"
               disabled={qaPending}
               onClick={() => submitQuestion(preset)}
-              className="rounded-full border border-zinc-800 bg-black px-3 py-1 text-xs text-zinc-300 transition hover:border-emerald-500/50 hover:text-emerald-300 disabled:opacity-50"
+              className="rounded-full border border-border-subtle bg-canvas px-3 py-1 text-xs text-secondary transition hover:border-accent/50 hover:text-accent-soft-fg disabled:opacity-50"
             >
               {preset}
             </button>
@@ -476,12 +480,12 @@ export function AdminDashboardClient({
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
             placeholder="Ask anything about views, creators, categories, or growth..."
-            className="flex-1 rounded-full border border-zinc-800 bg-black px-4 py-2.5 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-emerald-500 focus:outline-none"
+            className="flex-1 rounded-full border border-border-subtle bg-canvas px-4 py-2.5 text-sm text-foreground placeholder:text-muted focus:border-accent focus:outline-none"
           />
           <button
             type="submit"
             disabled={qaPending || !question.trim()}
-            className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-xs font-bold text-black transition hover:bg-zinc-200 disabled:opacity-40"
+            className="inline-flex items-center gap-2 rounded-full bg-pill-active px-5 py-2.5 text-xs font-bold text-pill-active-fg transition-opacity hover:opacity-90 disabled:opacity-40"
           >
             <PaperPlaneRightIcon size={15} weight="fill" />
             <span>{qaPending ? "Thinking..." : "Ask"}</span>
@@ -495,17 +499,15 @@ export function AdminDashboardClient({
             {qaHistory.map((item) => (
               <div
                 key={item.id}
-                className="rounded-xl border border-zinc-800 bg-black p-4 space-y-2"
+                className="space-y-2 rounded-xl border border-border-subtle bg-canvas p-4"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <p className="text-xs font-bold text-emerald-400">
+                  <p className="text-xs font-bold text-accent-soft-fg">
                     Q: {item.q}
                   </p>
-                  <span className="text-[10px] text-zinc-500">
-                    {item.model}
-                  </span>
+                  <span className="text-[10px] text-muted">{item.model}</span>
                 </div>
-                <p className="whitespace-pre-line text-sm leading-relaxed text-zinc-200">
+                <p className="whitespace-pre-line text-sm leading-relaxed text-secondary">
                   {item.a}
                 </p>
               </div>
@@ -515,8 +517,8 @@ export function AdminDashboardClient({
       </section>
 
       <section className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <div className="rounded-2xl border border-zinc-800 bg-zinc-950 p-5">
-          <h2 className="text-sm font-bold text-white">
+        <div className="rounded-2xl border border-border-subtle bg-surface p-5">
+          <h2 className="text-sm font-bold text-foreground">
             Uploads (Last 7 Days)
           </h2>
           <div className="mt-6 flex h-44 items-end justify-between gap-3 px-2">
@@ -530,26 +532,28 @@ export function AdminDashboardClient({
                   key={day.label}
                   className="flex flex-1 flex-col items-center gap-2"
                 >
-                  <span className="text-xs font-semibold text-zinc-300">
+                  <span className="text-xs font-semibold text-secondary">
                     {day.count}
                   </span>
                   <div className="flex h-32 w-full items-end justify-center">
                     <div
                       style={{ height: `${heightPct}%` }}
-                      className="w-full max-w-10 rounded-t-lg bg-emerald-500/80 transition-all hover:bg-emerald-400"
+                      className="w-full max-w-10 rounded-t-lg bg-accent/80 transition-all hover:bg-accent"
                     />
                   </div>
-                  <span className="text-[11px] text-zinc-500">{day.label}</span>
+                  <span className="text-[11px] text-muted">{day.label}</span>
                 </div>
               );
             })}
           </div>
         </div>
 
-        <div className="rounded-2xl border border-zinc-800 bg-zinc-950 p-5">
-          <h2 className="text-sm font-bold text-white">Category Performance</h2>
+        <div className="rounded-2xl border border-border-subtle bg-surface p-5">
+          <h2 className="text-sm font-bold text-foreground">
+            Category Performance
+          </h2>
           {snapshot.categoryStats.length === 0 ? (
-            <p className="mt-6 text-xs text-zinc-500">No video data yet.</p>
+            <p className="mt-6 text-xs text-muted">No video data yet.</p>
           ) : (
             <div className="mt-4 space-y-3">
               {snapshot.categoryStats.slice(0, 6).map((cat) => {
@@ -561,19 +565,19 @@ export function AdminDashboardClient({
                 return (
                   <div key={cat.category} className="space-y-1">
                     <div className="flex items-center justify-between text-xs">
-                      <span className="font-medium text-zinc-200">
+                      <span className="font-medium text-secondary">
                         {cat.category}
                       </span>
-                      <span className="text-zinc-400">
+                      <span className="text-muted">
                         {cat.videos} {cat.videos === 1 ? "video" : "videos"}{" "}
                         &bull; {formatViews(cat.views)} views &bull; {cat.likes}{" "}
                         likes
                       </span>
                     </div>
-                    <div className="h-2 w-full overflow-hidden rounded-full bg-zinc-900">
+                    <div className="h-2 w-full overflow-hidden rounded-full bg-canvas">
                       <div
                         style={{ width: `${widthPct}%` }}
-                        className="h-full rounded-full bg-emerald-500"
+                        className="h-full rounded-full bg-accent"
                       />
                     </div>
                   </div>
@@ -585,32 +589,32 @@ export function AdminDashboardClient({
       </section>
 
       <section className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <div className="overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950">
-          <div className="border-b border-zinc-800 px-5 py-3.5">
-            <h2 className="text-sm font-bold text-white">
+        <div className="overflow-hidden rounded-2xl border border-border-subtle bg-surface">
+          <div className="border-b border-border-subtle px-5 py-3.5">
+            <h2 className="text-sm font-bold text-foreground">
               Top Performing Videos
             </h2>
           </div>
-          <div className="divide-y divide-zinc-800">
+          <div className="divide-y divide-border-subtle">
             {snapshot.topVideos.map((v) => (
               <Link
                 key={v.id}
                 href={`/watch/${v.id}`}
-                className="flex items-center justify-between gap-3 px-5 py-3 text-xs transition hover:bg-zinc-900/60"
+                className="flex items-center justify-between gap-3 px-5 py-3 text-xs transition hover:bg-surface-hover/60"
               >
                 <div className="min-w-0">
-                  <p className="truncate font-semibold text-zinc-100">
+                  <p className="truncate font-semibold text-foreground">
                     {v.title}
                   </p>
-                  <p className="text-zinc-500">
+                  <p className="text-muted">
                     {v.creator} &bull; {v.category}
                   </p>
                 </div>
                 <div className="shrink-0 text-right">
-                  <p className="font-bold text-emerald-400">
+                  <p className="font-bold text-accent-soft-fg">
                     {formatViews(v.views)} views
                   </p>
-                  <p className="text-zinc-500">
+                  <p className="text-muted">
                     {v.likes} likes &bull; {v.comments} comments
                   </p>
                 </div>
@@ -619,31 +623,31 @@ export function AdminDashboardClient({
           </div>
         </div>
 
-        <div className="overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950">
-          <div className="border-b border-zinc-800 px-5 py-3.5">
-            <h2 className="text-sm font-bold text-white">Top Creators</h2>
+        <div className="overflow-hidden rounded-2xl border border-border-subtle bg-surface">
+          <div className="border-b border-border-subtle px-5 py-3.5">
+            <h2 className="text-sm font-bold text-foreground">Top Creators</h2>
           </div>
-          <div className="divide-y divide-zinc-800">
+          <div className="divide-y divide-border-subtle">
             {snapshot.topCreators.map((creator) => (
               <Link
                 key={creator.id}
                 href={creator.username ? `/@${creator.username}` : "/"}
-                className="flex items-center justify-between gap-3 px-5 py-3 text-xs transition hover:bg-zinc-900/60"
+                className="flex items-center justify-between gap-3 px-5 py-3 text-xs transition hover:bg-surface-hover/60"
               >
                 <div className="min-w-0">
-                  <p className="truncate font-semibold text-zinc-100">
+                  <p className="truncate font-semibold text-foreground">
                     {creator.name}
                   </p>
-                  <p className="text-zinc-500">
+                  <p className="text-muted">
                     {creator.username ? `@${creator.username} • ` : ""}
                     {creator.videos} {creator.videos === 1 ? "video" : "videos"}
                   </p>
                 </div>
                 <div className="shrink-0 text-right">
-                  <p className="font-bold text-white">
+                  <p className="font-bold text-foreground">
                     {formatViews(creator.totalViews)} views
                   </p>
-                  <p className="text-zinc-500">
+                  <p className="text-muted">
                     {creator.subscribers}{" "}
                     {creator.subscribers === 1 ? "subscriber" : "subscribers"}
                   </p>
@@ -654,15 +658,15 @@ export function AdminDashboardClient({
         </div>
       </section>
 
-      <section className="overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-950">
-        <div className="border-b border-zinc-800 px-5 py-3.5">
-          <h2 className="text-sm font-bold text-white">
+      <section className="overflow-hidden rounded-2xl border border-border-subtle bg-surface">
+        <div className="border-b border-border-subtle px-5 py-3.5">
+          <h2 className="text-sm font-bold text-foreground">
             Users &amp; Role Management ({snapshot.users.length})
           </h2>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-zinc-800 bg-zinc-900/60 uppercase text-zinc-400">
+            <thead className="border-b border-border-subtle bg-canvas/60 uppercase text-muted">
               <tr>
                 <th className="px-5 py-3">User</th>
                 <th className="px-5 py-3">Email</th>
@@ -671,28 +675,30 @@ export function AdminDashboardClient({
                 <th className="px-5 py-3 text-right">Access</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-zinc-800">
+            <tbody className="divide-y divide-border-subtle">
               {snapshot.users.map((u) => {
                 const isSelf = u.id === currentAdminId;
                 const isAdmin = u.role === "ADMIN";
                 return (
-                  <tr key={u.id} className="hover:bg-zinc-900/40">
-                    <td className="px-5 py-3 font-semibold text-zinc-100">
+                  <tr key={u.id} className="hover:bg-surface-hover/40">
+                    <td className="px-5 py-3 font-semibold text-foreground">
                       {u.name}{" "}
                       {u.username && (
-                        <span className="font-normal text-zinc-500">
+                        <span className="font-normal text-muted">
                           @{u.username}
                         </span>
                       )}
                     </td>
-                    <td className="px-5 py-3 text-zinc-400">{u.email}</td>
-                    <td className="px-5 py-3 text-zinc-300">{u.videosCount}</td>
+                    <td className="px-5 py-3 text-muted">{u.email}</td>
+                    <td className="px-5 py-3 text-secondary">
+                      {u.videosCount}
+                    </td>
                     <td className="px-5 py-3">
                       <span
                         className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
                           isAdmin
-                            ? "border border-emerald-500/30 bg-emerald-500/15 text-emerald-400"
-                            : "border border-zinc-700 bg-zinc-900 text-zinc-400"
+                            ? "border border-accent/30 bg-accent-soft text-accent-soft-fg"
+                            : "border border-border-strong bg-canvas text-muted"
                         }`}
                       >
                         {isAdmin && <CrownIcon size={11} weight="fill" />}
@@ -701,7 +707,7 @@ export function AdminDashboardClient({
                     </td>
                     <td className="px-5 py-3 text-right">
                       {isSelf ? (
-                        <span className="text-[11px] text-zinc-500">
+                        <span className="text-[11px] text-muted">
                           Current Admin
                         </span>
                       ) : (
@@ -709,7 +715,7 @@ export function AdminDashboardClient({
                           type="button"
                           disabled={actionPending}
                           onClick={() => handleRoleToggle(u.id, u.role)}
-                          className="rounded-full border border-zinc-700 bg-zinc-900 px-3 py-1 text-[11px] font-semibold text-zinc-200 transition hover:border-emerald-500 hover:text-emerald-400 disabled:opacity-50"
+                          className="rounded-full border border-border-strong bg-canvas px-3 py-1 text-[11px] font-semibold text-secondary transition hover:border-accent hover:text-accent-soft-fg disabled:opacity-50"
                         >
                           {isAdmin ? "Demote to User" : "Promote to Admin"}
                         </button>

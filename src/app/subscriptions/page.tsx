@@ -25,26 +25,26 @@ async function SubscriptionsContent({ searchParams }: SubscriptionsPageProps) {
   if (!session) {
     return (
       <main className="flex flex-1 items-center justify-center p-6">
-        <div className="w-full max-w-md rounded-2xl border border-zinc-800 bg-zinc-950 p-8 text-center">
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full border border-zinc-800 bg-zinc-900 text-emerald-400">
+        <div className="w-full max-w-md rounded-2xl border border-border-subtle bg-surface p-8 text-center">
+          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full border border-border-subtle bg-canvas text-accent-soft-fg">
             <LockSimpleIcon size={22} weight="bold" />
           </div>
-          <h1 className="text-lg font-bold text-white">
+          <h1 className="text-lg font-bold text-foreground">
             Sign in to view subscriptions
           </h1>
-          <p className="mt-2 text-sm text-zinc-400">
+          <p className="mt-2 text-sm text-muted">
             Keep up with the latest uploads from channels you follow.
           </p>
           <div className="mt-6 flex items-center justify-center gap-3">
             <Link
               href="/login"
-              className="rounded-full bg-white px-5 py-2 text-xs font-bold text-black transition-colors hover:bg-zinc-200"
+              className="rounded-full bg-pill-active px-5 py-2 text-xs font-bold text-pill-active-fg transition-opacity hover:opacity-90"
             >
               Log In
             </Link>
             <Link
               href="/"
-              className="rounded-full border border-zinc-700 bg-zinc-900 px-4 py-2 text-xs font-semibold text-zinc-200 transition-colors hover:bg-zinc-800"
+              className="rounded-full border border-border-strong bg-canvas px-4 py-2 text-xs font-semibold text-secondary transition-colors hover:bg-surface-hover hover:text-foreground"
             >
               Browse feed
             </Link>
@@ -74,22 +74,22 @@ async function SubscriptionsContent({ searchParams }: SubscriptionsPageProps) {
   if (subscriptions.length === 0) {
     return (
       <main className="flex flex-1 items-center justify-center p-6">
-        <div className="w-full max-w-md rounded-2xl border border-dashed border-zinc-800 bg-zinc-950 p-10 text-center">
+        <div className="w-full max-w-md rounded-2xl border border-dashed border-border-subtle bg-surface p-10 text-center">
           <UsersThreeIcon
             size={32}
             weight="bold"
-            className="mx-auto mb-3 text-zinc-600"
+            className="mx-auto mb-3 text-muted"
           />
-          <h1 className="text-base font-bold text-zinc-200">
+          <h1 className="text-base font-bold text-foreground">
             No subscriptions yet
           </h1>
-          <p className="mt-1.5 text-xs text-zinc-500">
+          <p className="mt-1.5 text-xs text-muted">
             Subscribe to creators from any video or channel page and their new
             uploads will appear here.
           </p>
           <Link
             href="/"
-            className="mt-5 inline-flex items-center gap-2 rounded-full bg-emerald-500 px-4 py-2 text-xs font-bold text-black transition-colors hover:bg-emerald-400"
+            className="mt-5 inline-flex items-center gap-2 rounded-full bg-accent px-4 py-2 text-xs font-bold text-accent-ink transition-colors hover:bg-accent-hover"
           >
             <span>Explore videos</span>
             <ArrowRightIcon size={14} weight="bold" />
@@ -118,19 +118,19 @@ async function SubscriptionsContent({ searchParams }: SubscriptionsPageProps) {
   });
 
   return (
-    <main className="flex-1 p-6 space-y-6">
-      <div className="border-b border-zinc-800 pb-5">
+    <main className="flex-1 space-y-6 p-6">
+      <div className="border-b border-border-subtle pb-5">
         <div className="mb-3 flex items-center justify-between">
-          <h1 className="text-lg font-bold text-white">
+          <h1 className="text-lg font-bold text-foreground">
             Subscriptions{" "}
-            <span className="text-sm font-normal text-zinc-500">
+            <span className="text-sm font-normal text-muted">
               ({subscriptions.length})
             </span>
           </h1>
           {activeChannel?.username && (
             <Link
               href={`/@${activeChannel.username}`}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-400 hover:text-emerald-300"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-accent-soft-fg hover:underline"
             >
               Visit @{activeChannel.username}
               <ArrowRightIcon size={13} weight="bold" />
@@ -143,8 +143,8 @@ async function SubscriptionsContent({ searchParams }: SubscriptionsPageProps) {
             href="/subscriptions"
             className={
               !activeChannel
-                ? "shrink-0 rounded-full bg-white px-4 py-1.5 text-xs font-bold text-black"
-                : "shrink-0 rounded-full border border-zinc-800 bg-zinc-900 px-4 py-1.5 text-xs font-medium text-zinc-300 hover:border-zinc-600"
+                ? "shrink-0 rounded-full bg-pill-active px-4 py-1.5 text-xs font-bold text-pill-active-fg"
+                : "shrink-0 rounded-full border border-border-subtle bg-surface px-4 py-1.5 text-xs font-medium text-secondary hover:border-border-strong"
             }
           >
             All ({subscriptions.length})
@@ -162,8 +162,8 @@ async function SubscriptionsContent({ searchParams }: SubscriptionsPageProps) {
                 href={href}
                 className={
                   isSelected
-                    ? "flex shrink-0 items-center gap-2 rounded-full border border-emerald-500 bg-emerald-500/15 py-1 pl-1.5 pr-3.5 text-xs font-semibold text-emerald-300"
-                    : "flex shrink-0 items-center gap-2 rounded-full border border-zinc-800 bg-zinc-900 py-1 pl-1.5 pr-3.5 text-xs font-medium text-zinc-200 transition-colors hover:border-zinc-600"
+                    ? "flex shrink-0 items-center gap-2 rounded-full border border-accent bg-accent-soft py-1 pl-1.5 pr-3.5 text-xs font-semibold text-accent-soft-fg"
+                    : "flex shrink-0 items-center gap-2 rounded-full border border-border-subtle bg-surface py-1 pl-1.5 pr-3.5 text-xs font-medium text-secondary transition-colors hover:border-border-strong"
                 }
               >
                 {channel.image ? (
@@ -175,7 +175,7 @@ async function SubscriptionsContent({ searchParams }: SubscriptionsPageProps) {
                     className="h-6 w-6 rounded-full object-cover"
                   />
                 ) : (
-                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-500 text-[11px] font-bold text-black">
+                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-accent text-[11px] font-bold text-accent-ink">
                     {channel.name.charAt(0).toUpperCase()}
                   </span>
                 )}
@@ -187,8 +187,8 @@ async function SubscriptionsContent({ searchParams }: SubscriptionsPageProps) {
       </div>
 
       {videos.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-zinc-800 py-16 text-center">
-          <p className="text-sm font-medium text-zinc-300">
+        <div className="rounded-xl border border-dashed border-border-subtle py-16 text-center">
+          <p className="text-sm font-medium text-secondary">
             {activeChannel
               ? `${activeChannel.name} hasn't uploaded any videos yet.`
               : "Your subscribed channels haven't uploaded any videos yet."}
@@ -211,9 +211,7 @@ export default function SubscriptionsPage({
   return (
     <Suspense
       fallback={
-        <div className="p-6 text-sm text-zinc-400">
-          Loading subscriptions...
-        </div>
+        <div className="p-6 text-sm text-muted">Loading subscriptions...</div>
       }
     >
       <SubscriptionsContent searchParams={searchParams} />

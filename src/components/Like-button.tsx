@@ -78,7 +78,7 @@ export function LikeButton({
   }
 
   return (
-    <div className="inline-flex items-center overflow-hidden rounded-full border border-zinc-800 bg-zinc-900">
+    <div className="inline-flex items-center overflow-hidden rounded-full border border-border-subtle bg-surface">
       <button
         type="button"
         onClick={() => handleReact("like")}
@@ -87,8 +87,8 @@ export function LikeButton({
         aria-pressed={reaction === "like"}
         className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold transition-colors ${
           reaction === "like"
-            ? "bg-emerald-500/15 text-emerald-400"
-            : "text-zinc-200 hover:bg-zinc-800"
+            ? "bg-accent-soft text-accent-soft-fg"
+            : "text-secondary hover:bg-surface-hover"
         }`}
       >
         <ThumbsUpIcon
@@ -98,7 +98,7 @@ export function LikeButton({
         <span>{likeCount.toLocaleString()}</span>
       </button>
 
-      <div className="h-4 w-px bg-zinc-700" />
+      <div className="h-4 w-px bg-border-strong" />
 
       <button
         type="button"
@@ -109,7 +109,7 @@ export function LikeButton({
         className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold transition-colors ${
           reaction === "dislike"
             ? "bg-red-500/15 text-red-400"
-            : "text-zinc-300 hover:bg-zinc-800"
+            : "text-muted hover:bg-surface-hover"
         }`}
       >
         <ThumbsDownIcon

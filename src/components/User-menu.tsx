@@ -52,7 +52,7 @@ export function UserMenu({
         onClick={() => setOpen((prev) => !prev)}
         aria-expanded={open}
         aria-haspopup="menu"
-        className="flex items-center gap-2 rounded-full border border-zinc-800 bg-zinc-900/80 px-3 py-1.5 text-sm font-medium text-zinc-100 transition-colors hover:border-zinc-700 hover:bg-zinc-800"
+        className="flex items-center gap-2 rounded-full border border-border-subtle bg-surface px-3 py-1.5 text-sm font-medium text-foreground transition-colors hover:border-border-strong hover:bg-surface-hover"
       >
         {image ? (
           <Image
@@ -63,7 +63,7 @@ export function UserMenu({
             className="h-6 w-6 rounded-full object-cover"
           />
         ) : (
-          <span className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-500 text-xs font-bold text-black">
+          <span className="flex h-6 w-6 items-center justify-center rounded-full bg-accent text-xs font-bold text-accent-ink">
             {name.charAt(0).toUpperCase()}
           </span>
         )}
@@ -71,30 +71,30 @@ export function UserMenu({
         <CaretDownIcon
           size={13}
           weight="bold"
-          className={`text-zinc-400 transition-transform ${open ? "rotate-180" : ""}`}
+          className={`text-muted transition-transform ${open ? "rotate-180" : ""}`}
         />
       </button>
 
       {open && (
         <div
           role="menu"
-          className="absolute right-0 mt-2 w-60 rounded-2xl border border-zinc-800 bg-zinc-950/95 p-1.5 shadow-2xl backdrop-blur-md"
+          className="absolute right-0 mt-2 w-60 rounded-2xl border border-border-subtle bg-canvas/95 p-1.5 shadow-2xl backdrop-blur-md"
         >
-          <div className="border-b border-zinc-800/80 px-3.5 py-3">
-            <p className="truncate text-lg font-semibold text-zinc-100">
+          <div className="border-b border-border-subtle/80 px-3.5 py-3">
+            <p className="truncate text-lg font-semibold text-foreground">
               {name}
             </p>
             {username && (
-              <p className="truncate text-md text-zinc-400">@{username}</p>
+              <p className="truncate text-md text-muted">@{username}</p>
             )}
           </div>
 
-          <div className="pt-1 flex flex-col gap-0.5">
+          <div className="flex flex-col gap-0.5 pt-1">
             <Link
               href={channelHref}
               role="menuitem"
               onClick={() => setOpen(false)}
-              className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-zinc-200 transition-colors hover:bg-zinc-900 hover:text-emerald-400"
+              className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-secondary transition-colors hover:bg-surface hover:text-accent-soft-fg"
             >
               <UserCircleIcon size={18} />
               <span>View your channel</span>
@@ -104,7 +104,7 @@ export function UserMenu({
               href="/settings"
               role="menuitem"
               onClick={() => setOpen(false)}
-              className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-zinc-200 transition-colors hover:bg-zinc-900 hover:text-emerald-400"
+              className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-secondary transition-colors hover:bg-surface hover:text-accent-soft-fg"
             >
               <GearIcon size={18} />
               <span>Settings</span>

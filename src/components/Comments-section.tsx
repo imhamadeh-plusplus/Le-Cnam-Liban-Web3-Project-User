@@ -179,31 +179,31 @@ function CommentRow({
             height={isReply ? 28 : 36}
             className={`${
               isReply ? "h-7 w-7" : "h-9 w-9"
-            } rounded-full border border-zinc-800 object-cover`}
+            } rounded-full border border-border-subtle object-cover`}
           />
         ) : (
           <span
             className={`${
               isReply ? "h-7 w-7 text-xs" : "h-9 w-9 text-sm"
-            } flex items-center justify-center rounded-full bg-emerald-500 font-bold text-black`}
+            } flex items-center justify-center rounded-full bg-accent font-bold text-accent-ink`}
           >
             {item.user.name.charAt(0).toUpperCase()}
           </span>
         )}
       </Link>
 
-      <div className="flex-1 min-w-0">
+      <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
           <Link
             href={channelHref}
-            className="text-xs font-semibold text-zinc-100 hover:text-emerald-400 transition-colors"
+            className="text-xs font-semibold text-foreground transition-colors hover:text-accent-soft-fg"
           >
             {item.user.username ? `@${item.user.username}` : item.user.name}
           </Link>
-          <span className="text-[11px] text-zinc-500">{item.createdAt}</span>
+          <span className="text-[11px] text-muted">{item.createdAt}</span>
         </div>
 
-        <p className="mt-1 whitespace-pre-line text-sm text-zinc-200">
+        <p className="mt-1 whitespace-pre-line text-sm text-secondary">
           {item.content}
         </p>
 
@@ -216,8 +216,8 @@ function CommentRow({
             aria-pressed={liked}
             className={`inline-flex items-center gap-1.5 text-xs transition-colors ${
               liked
-                ? "font-semibold text-emerald-400"
-                : "text-zinc-400 hover:text-zinc-200"
+                ? "font-semibold text-accent-soft-fg"
+                : "text-muted hover:text-foreground"
             }`}
           >
             <ThumbsUpIcon size={14} weight={liked ? "fill" : "regular"} />
@@ -233,7 +233,7 @@ function CommentRow({
               }
               setReplyOpen((prev) => !prev);
             }}
-            className="inline-flex items-center gap-1 text-xs font-medium text-zinc-400 hover:text-zinc-200 transition-colors"
+            className="inline-flex items-center gap-1 text-xs font-medium text-muted transition-colors hover:text-foreground"
           >
             <ChatCircleTextIcon size={14} />
             <span>Reply</span>
@@ -242,7 +242,7 @@ function CommentRow({
           {isAuthor &&
             (confirmingDelete ? (
               <span className="inline-flex items-center gap-2 text-xs">
-                <span className="text-zinc-400">Delete?</span>
+                <span className="text-muted">Delete?</span>
                 <button
                   type="button"
                   onClick={handleDelete}
@@ -255,7 +255,7 @@ function CommentRow({
                   type="button"
                   onClick={() => setConfirmingDelete(false)}
                   disabled={isPending}
-                  className="text-zinc-400 hover:text-zinc-200"
+                  className="text-muted hover:text-foreground"
                 >
                   Cancel
                 </button>
@@ -265,7 +265,7 @@ function CommentRow({
                 type="button"
                 onClick={() => setConfirmingDelete(true)}
                 disabled={isPending}
-                className="inline-flex items-center gap-1 text-xs text-zinc-500 hover:text-red-400 transition-colors"
+                className="inline-flex items-center gap-1 text-xs text-muted transition-colors hover:text-red-400"
               >
                 <TrashIcon size={14} />
                 <span>Delete</span>
@@ -287,7 +287,7 @@ function CommentRow({
               value={replyText}
               onChange={(e) => setReplyText(e.target.value)}
               placeholder={`Reply to ${item.user.name}...`}
-              className="flex-1 rounded-full border border-zinc-800 bg-black px-3.5 py-1.5 text-xs text-zinc-100 placeholder:text-zinc-500 focus:border-emerald-500 focus:outline-none"
+              className="flex-1 rounded-full border border-border-subtle bg-canvas px-3.5 py-1.5 text-xs text-foreground placeholder:text-muted focus:border-accent focus:outline-none"
             />
             <button
               type="button"
@@ -295,14 +295,14 @@ function CommentRow({
                 setReplyOpen(false);
                 setReplyText("");
               }}
-              className="rounded-full px-3 py-1.5 text-xs text-zinc-400 hover:text-zinc-200"
+              className="rounded-full px-3 py-1.5 text-xs text-muted hover:text-foreground"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isPending || !replyText.trim()}
-              className="rounded-full bg-emerald-500 px-3.5 py-1.5 text-xs font-bold text-black hover:bg-emerald-400 disabled:opacity-40"
+              className="rounded-full bg-accent px-3.5 py-1.5 text-xs font-bold text-accent-ink hover:bg-accent-hover disabled:opacity-40"
             >
               Reply
             </button>
@@ -310,7 +310,7 @@ function CommentRow({
         )}
 
         {"replies" in item && item.replies.length > 0 && (
-          <div className="mt-3 border-l border-zinc-800 pl-4">
+          <div className="mt-3 border-l border-border-subtle pl-4">
             {item.replies.map((reply) => (
               <CommentRow
                 key={reply.id}
@@ -370,7 +370,7 @@ export function CommentsSection({
 
   return (
     <section className="mt-6">
-      <h2 className="text-base font-bold text-zinc-100">
+      <h2 className="text-base font-bold text-foreground">
         {totalCount} {totalCount === 1 ? "Comment" : "Comments"}
       </h2>
 
@@ -383,18 +383,18 @@ export function CommentsSection({
               value={content}
               onChange={(e) => setContent(e.target.value)}
               placeholder="Add a comment..."
-              className="flex-1 rounded-full border border-zinc-800 bg-zinc-950 px-4 py-2 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-emerald-500 focus:outline-none"
+              className="flex-1 rounded-full border border-border-subtle bg-surface px-4 py-2 text-sm text-foreground placeholder:text-muted focus:border-accent focus:outline-none"
             />
             <button
               type="submit"
               disabled={isPending || !content.trim()}
-              className="rounded-full bg-white px-5 py-2 text-xs font-bold text-black hover:bg-zinc-200 disabled:opacity-40 transition-colors"
+              className="rounded-full bg-pill-active px-5 py-2 text-xs font-bold text-pill-active-fg transition-opacity hover:opacity-90 disabled:opacity-40"
             >
               {isPending ? "Posting..." : "Comment"}
             </button>
           </form>
           {content.length > INPUT_LIMITS.COMMENT_MAX - 200 && (
-            <p className="text-right text-[11px] text-zinc-500">
+            <p className="text-right text-[11px] text-muted">
               {content.length}/{INPUT_LIMITS.COMMENT_MAX}
             </p>
           )}
@@ -405,10 +405,10 @@ export function CommentsSection({
           )}
         </div>
       ) : (
-        <div className="mt-4 rounded-xl border border-zinc-800 bg-zinc-950 px-4 py-3 text-xs text-zinc-400">
+        <div className="mt-4 rounded-xl border border-border-subtle bg-surface px-4 py-3 text-xs text-muted">
           <Link
             href="/login"
-            className="font-semibold text-emerald-400 hover:underline"
+            className="font-semibold text-accent-soft-fg hover:underline"
           >
             Sign in
           </Link>{" "}
@@ -418,7 +418,7 @@ export function CommentsSection({
 
       <div className="mt-6 space-y-6">
         {comments.length === 0 ? (
-          <p className="text-xs text-zinc-500">
+          <p className="text-xs text-muted">
             No comments yet. Be the first to comment!
           </p>
         ) : (

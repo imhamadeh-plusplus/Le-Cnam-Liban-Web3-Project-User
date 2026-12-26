@@ -1,4 +1,5 @@
-import { SparkleIcon } from "@phosphor-icons/react/dist/ssr";
+/** biome-ignore-all assist/source/organizeImports: <ignoring extension> */
+import { PlusIcon, SparkleIcon } from "@phosphor-icons/react/dist/ssr";
 import { headers } from "next/headers";
 import Link from "next/link";
 import { connection } from "next/server";
@@ -10,6 +11,7 @@ import { VIDEO_CATEGORIES } from "@/lib/categories";
 import { prisma } from "@/lib/prisma";
 import { getRecommendedFeed, type RankedFeedItem } from "@/lib/recommendations";
 import { PUBLIC_USER_SELECT } from "@/lib/validation";
+import { LoginPromptModal } from "@/components/LoginPromptModal";
 
 interface HomePageProps {
   searchParams: Promise<{
@@ -132,9 +134,16 @@ async function HomeFeed({ searchParams }: HomePageProps) {
             )}
             <Link
               href={session?.user ? "/upload" : "/login"}
-              className="rounded-full bg-accent px-4 py-1.5 text-xs font-bold text-accent-ink transition hover:bg-accent-hover"
+              className="inline-flex items-center gap-2 rounded-full bg-accent px-4 py-1.5 text-xs font-bold text-accent-ink transition hover:bg-accent-hover"
             >
-              {session?.user ? "+ Upload Video" : "Sign in to upload"}
+              {session?.user ? (
+                <>
+                  <PlusIcon size={15} weight="bold" className="shrink-0" />
+                  <span>Upload Video</span>
+                </>
+              ) : (
+                "Sign in to upload"
+              )}
             </Link>
           </div>
         </div>
@@ -175,6 +184,7 @@ async function HomeFeed({ searchParams }: HomePageProps) {
       </div>
 
       <main className="flex-1 p-6">
+        <LoginPromptModal isLoggedIn={Boolean(session)} />
         {feedItems.length === 0 ? (
           <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border-subtle py-20 text-center">
             <p className="text-base font-semibold text-secondary">

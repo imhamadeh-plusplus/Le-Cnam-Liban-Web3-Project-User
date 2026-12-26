@@ -31,15 +31,17 @@ async function LikedFeed() {
 
   return (
     <>
-      <div className="border-b border-zinc-800 bg-black px-6 py-4">
+      <div className="border-b border-border-subtle bg-canvas px-6 py-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-full border border-emerald-500/30 bg-emerald-500/10 text-emerald-400">
+            <div className="flex h-9 w-9 items-center justify-center rounded-full border border-accent/30 bg-accent-soft text-accent-soft-fg">
               <ThumbsUpIcon size={18} weight="fill" />
             </div>
             <div>
-              <h1 className="text-lg font-bold text-zinc-100">Liked Videos</h1>
-              <p className="text-xs text-zinc-400">
+              <h1 className="text-lg font-bold text-foreground">
+                Liked Videos
+              </h1>
+              <p className="text-xs text-muted">
                 Videos you&apos;ve liked ({videos.length})
               </p>
             </div>
@@ -49,11 +51,11 @@ async function LikedFeed() {
 
       <main className="flex-1 p-6">
         {videos.length === 0 ? (
-          <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-zinc-800 py-20 text-center">
-            <p className="text-base font-semibold text-zinc-300">
+          <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border-subtle py-20 text-center">
+            <p className="text-base font-semibold text-secondary">
               No liked videos yet
             </p>
-            <p className="mt-1 text-xs text-zinc-500">
+            <p className="mt-1 text-xs text-muted">
               Videos you like while watching will show up here.
             </p>
           </div>
@@ -73,7 +75,7 @@ export default function LikedPage() {
   return (
     <Suspense
       fallback={
-        <div className="p-6 text-sm text-zinc-400">Loading liked videos...</div>
+        <div className="p-6 text-sm text-muted">Loading liked videos...</div>
       }
     >
       <LikedFeed />

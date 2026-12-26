@@ -14,6 +14,20 @@ import {
 import { INPUT_LIMITS } from "@/lib/validation";
 import { UploadButton } from "@/utils/uploadthing";
 
+function UploadingBar({ label }: { label: string }) {
+  return (
+    <div className="mt-2.5 space-y-1">
+      <div className="flex items-center justify-between text-xs">
+        <span className="font-medium text-secondary">{label}</span>
+        <span className="text-[11px] text-muted">In progress...</span>
+      </div>
+      <div className="h-2 w-full overflow-hidden rounded-full border border-border-subtle bg-canvas">
+        <div className="h-full w-2/3 animate-pulse rounded-full bg-accent" />
+      </div>
+    </div>
+  );
+}
+
 export default function VideoUploadForm() {
   const router = useRouter();
   const [title, setTitle] = useState("");
@@ -22,6 +36,8 @@ export default function VideoUploadForm() {
   const [tagsInput, setTagsInput] = useState("");
   const [videoUrl, setVideoUrl] = useState("");
   const [thumbnailUrl, setThumbnailUrl] = useState("");
+  const [uploadingVideo, setUploadingVideo] = useState(false);
+  const [uploadingThumb, setUploadingThumb] = useState(false);
   const [saving, setSaving] = useState(false);
   const [aiLoading, setAiLoading] = useState(false);
   const [aiMessage, setAiMessage] = useState<string | null>(null);
@@ -97,7 +113,7 @@ export default function VideoUploadForm() {
   return (
     <form
       onSubmit={handlePublish}
-      className="space-y-4 max-w-xl rounded-xl border border-zinc-800 bg-zinc-950 p-6 text-zinc-100"
+      className="max-w-xl space-y-4 rounded-xl border border-border-subtle bg-surface p-6 text-foreground"
     >
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-lg font-bold">Upload Video</h2>
@@ -105,7 +121,7 @@ export default function VideoUploadForm() {
           type="button"
           onClick={handleAiAutoTag}
           disabled={aiLoading || !title.trim()}
-          className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-300 transition hover:bg-emerald-500/20 disabled:opacity-40"
+          className="inline-flex items-center gap-1.5 rounded-full border border-accent/40 bg-accent-soft px-3 py-1 text-xs font-semibold text-accent-soft-fg transition hover:opacity-90 disabled:opacity-40"
         >
           <SparkleIcon size={14} weight="fill" />
           {aiLoading ? "Analyzing..." : "AI Auto-Tag"}
@@ -113,17 +129,19 @@ export default function VideoUploadForm() {
       </div>
 
       {publishedVideo && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-3.5 py-2.5 text-xs text-emerald-300">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-accent/40 bg-accent-soft px-3.5 py-2.5 text-xs text-accent-soft-fg">
           <div className="flex items-center gap-2">
             <CheckCircleIcon size={16} weight="fill" className="shrink-0" />
             <span>
               Published{" "}
-              <strong className="text-white">{publishedVideo.title}</strong>
+              <strong className="text-foreground">
+                {publishedVideo.title}
+              </strong>
             </span>
           </div>
           <Link
             href={`/watch/${publishedVideo.id}`}
-            className="rounded-full bg-emerald-500 px-3 py-1 font-bold text-black hover:bg-emerald-400 transition"
+            className="rounded-full bg-accent px-3 py-1 font-bold text-accent-ink transition hover:bg-accent-hover"
           >
             Watch video
           </Link>
@@ -140,7 +158,7 @@ export default function VideoUploadForm() {
       )}
 
       {aiMessage && (
-        <p className="rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-emerald-400">
+        <p className="rounded-lg border border-border-subtle bg-canvas px-3 py-2 text-xs text-accent-soft-fg">
           {aiMessage}
         </p>
       )}
@@ -149,11 +167,11 @@ export default function VideoUploadForm() {
         <div className="mb-1 flex items-center justify-between">
           <label
             htmlFor="upload-title"
-            className="block text-xs font-medium text-zinc-400"
+            className="block text-xs font-medium text-muted"
           >
             Video Title *
           </label>
-          <span className="text-[11px] text-zinc-500">
+          <span className="text-[11px] text-muted">
             {title.length}/{INPUT_LIMITS.VIDEO_TITLE_MAX}
           </span>
         </div>
@@ -164,7 +182,7 @@ export default function VideoUploadForm() {
           maxLength={INPUT_LIMITS.VIDEO_TITLE_MAX}
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          className="w-full rounded-lg border border-zinc-700 bg-zinc-900 p-2.5 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-emerald-500 focus:outline-none"
+          className="w-full rounded-lg border border-border-strong bg-canvas p-2.5 text-sm text-foreground placeholder:text-muted focus:border-accent focus:outline-none"
           required
         />
       </div>
@@ -173,11 +191,11 @@ export default function VideoUploadForm() {
         <div className="mb-1 flex items-center justify-between">
           <label
             htmlFor="upload-description"
-            className="block text-xs font-medium text-zinc-400"
+            className="block text-xs font-medium text-muted"
           >
             Description
           </label>
-          <span className="text-[11px] text-zinc-500">
+          <span className="text-[11px] text-muted">
             {description.length}/{INPUT_LIMITS.VIDEO_DESCRIPTION_MAX}
           </span>
         </div>
@@ -187,7 +205,7 @@ export default function VideoUploadForm() {
           maxLength={INPUT_LIMITS.VIDEO_DESCRIPTION_MAX}
           value={description}
           onChange={(e) => setDescription(e.target.value)}
-          className="w-full rounded-lg border border-zinc-700 bg-zinc-900 p-2.5 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-emerald-500 focus:outline-none"
+          className="w-full rounded-lg border border-border-strong bg-canvas p-2.5 text-sm text-foreground placeholder:text-muted focus:border-accent focus:outline-none"
           rows={3}
         />
       </div>
@@ -196,7 +214,7 @@ export default function VideoUploadForm() {
         <div>
           <label
             htmlFor="upload-category"
-            className="mb-1 block text-xs font-medium text-zinc-400"
+            className="mb-1 block text-xs font-medium text-muted"
           >
             Category
           </label>
@@ -204,7 +222,7 @@ export default function VideoUploadForm() {
             id="upload-category"
             value={category}
             onChange={(e) => setCategory(e.target.value as VideoCategory)}
-            className="w-full rounded-lg border border-zinc-700 bg-zinc-900 p-2.5 text-sm text-zinc-100 focus:border-emerald-500 focus:outline-none"
+            className="w-full rounded-lg border border-border-strong bg-canvas p-2.5 text-sm text-foreground focus:border-accent focus:outline-none"
           >
             {VIDEO_CATEGORIES.map((cat) => (
               <option key={cat} value={cat}>
@@ -217,7 +235,7 @@ export default function VideoUploadForm() {
         <div>
           <label
             htmlFor="upload-tags"
-            className="mb-1 block text-xs font-medium text-zinc-400"
+            className="mb-1 block text-xs font-medium text-muted"
           >
             Tags (comma separated)
           </label>
@@ -227,7 +245,7 @@ export default function VideoUploadForm() {
             placeholder="nextjs, tutorial, coding"
             value={tagsInput}
             onChange={(e) => setTagsInput(e.target.value)}
-            className="w-full rounded-lg border border-zinc-700 bg-zinc-900 p-2.5 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-emerald-500 focus:outline-none"
+            className="w-full rounded-lg border border-border-strong bg-canvas p-2.5 text-sm text-foreground placeholder:text-muted focus:border-accent focus:outline-none"
           />
         </div>
       </div>
@@ -237,7 +255,7 @@ export default function VideoUploadForm() {
           {parsedTags.map((tag) => (
             <span
               key={tag}
-              className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-medium text-emerald-300"
+              className="rounded-full border border-accent/30 bg-accent-soft px-2.5 py-0.5 text-[11px] font-medium text-accent-soft-fg"
             >
               #{tag}
             </span>
@@ -246,67 +264,127 @@ export default function VideoUploadForm() {
       )}
 
       <div>
-        <p className="mb-2 text-xs font-medium text-zinc-400">
-          1. Video File *
-        </p>
+        <p className="mb-2 text-xs font-medium text-muted">1. Video File *</p>
         <UploadButton
           endpoint="videoUploader"
+          appearance={{
+            container: "flex flex-col items-start gap-2",
+            button:
+              "ut-button h-auto w-auto rounded-full border border-border-strong bg-accent px-4 py-2 text-xs font-bold text-accent-ink hover:bg-accent-hover ut-uploading:bg-surface ut-uploading:text-foreground ut-uploading:opacity-100",
+            allowedContent: "text-[11px] text-muted",
+          }}
+          content={{
+            button({ isUploading }) {
+              return isUploading ? "Uploading video..." : "Choose video";
+            },
+          }}
+          onUploadBegin={() => {
+            setUploadingVideo(true);
+            setFormError(null);
+          }}
           onClientUploadComplete={(res) => {
+            setUploadingVideo(false);
             const url = res[0]?.ufsUrl;
             if (url) {
               setVideoUrl(url);
-              setFormError(null);
             }
           }}
-          onUploadError={(err) =>
-            setFormError(`Video upload failed: ${err.message}`)
-          }
+          onUploadError={(err) => {
+            setUploadingVideo(false);
+            setFormError(`Video upload failed: ${err.message}`);
+          }}
         />
+        {uploadingVideo && <UploadingBar label="Uploading video to storage" />}
         {videoUrl && (
-          <video
-            src={videoUrl}
-            controls
-            className="mt-3 max-h-60 w-full rounded-lg"
-          >
-            <track kind="captions" />
-          </video>
+          <div className="mt-3 space-y-1.5">
+            <video
+              src={videoUrl}
+              controls
+              className="max-h-60 w-full rounded-lg border border-border-subtle bg-canvas"
+            >
+              <track kind="captions" />
+            </video>
+            <button
+              type="button"
+              onClick={() => setVideoUrl("")}
+              className="text-xs font-medium text-muted transition hover:text-foreground"
+            >
+              Remove video
+            </button>
+          </div>
         )}
       </div>
 
       <div>
-        <p className="mb-2 text-xs font-medium text-zinc-400">
+        <p className="mb-2 text-xs font-medium text-muted">
           2. Thumbnail Image
         </p>
         <UploadButton
           endpoint="thumbnailUploader"
+          appearance={{
+            container: "flex flex-col items-start gap-2",
+            button:
+              "ut-button h-auto w-auto rounded-full border border-border-strong bg-accent px-4 py-2 text-xs font-bold text-accent-ink hover:bg-accent-hover ut-uploading:bg-surface ut-uploading:text-foreground ut-uploading:opacity-100",
+            allowedContent: "text-[11px] text-muted",
+          }}
+          content={{
+            button({ isUploading }) {
+              return isUploading
+                ? "Uploading thumbnail..."
+                : "Choose thumbnail";
+            },
+          }}
+          onUploadBegin={() => {
+            setUploadingThumb(true);
+            setFormError(null);
+          }}
           onClientUploadComplete={(res) => {
+            setUploadingThumb(false);
             const url = res[0]?.ufsUrl;
             if (url) {
               setThumbnailUrl(url);
-              setFormError(null);
             }
           }}
-          onUploadError={(err) =>
-            setFormError(`Thumbnail upload failed: ${err.message}`)
-          }
+          onUploadError={(err) => {
+            setUploadingThumb(false);
+            setFormError(`Thumbnail upload failed: ${err.message}`);
+          }}
         />
+        {uploadingThumb && (
+          <UploadingBar label="Uploading thumbnail to storage" />
+        )}
         {thumbnailUrl && (
-          <div className="relative mt-3 aspect-video w-48 overflow-hidden rounded-lg border border-zinc-800">
-            <Image
-              src={thumbnailUrl}
-              alt="Thumbnail preview"
-              fill
-              sizes="192px"
-              className="object-cover"
-            />
+          <div className="mt-3 space-y-1.5">
+            <div className="relative aspect-video w-48 overflow-hidden rounded-lg border border-border-subtle">
+              <Image
+                src={thumbnailUrl}
+                alt="Thumbnail preview"
+                fill
+                sizes="192px"
+                className="object-cover"
+              />
+            </div>
+            <button
+              type="button"
+              onClick={() => setThumbnailUrl("")}
+              className="text-xs font-medium text-muted transition hover:text-foreground"
+            >
+              Remove thumbnail
+            </button>
           </div>
         )}
       </div>
 
       <button
         type="submit"
-        disabled={!videoUrl || !title.trim() || saving}
-        className="w-full rounded-lg bg-emerald-500 py-2.5 text-sm font-bold text-black transition hover:bg-emerald-400 disabled:opacity-50"
+        disabled={
+          !videoUrl ||
+          !title.trim() ||
+          saving ||
+          uploadingVideo ||
+          uploadingThumb
+        }
+        className="w-full rounded-lg bg-accent py-2.5 text-sm font-bold text-accent-ink transition hover:bg-accent-hover disabled:opacity-50"
       >
         {saving ? "Publishing..." : "Publish Video"}
       </button>

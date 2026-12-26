@@ -109,13 +109,13 @@ export function StudioVideoRow({ video }: { video: StudioVideo }) {
 
   return (
     <>
-      <tr className="transition hover:bg-zinc-900/60">
+      <tr className="transition hover:bg-surface-hover/60">
         <td className="px-4 py-3">
           <Link
             href={`/watch/${video.id}`}
             className="group flex items-center gap-3"
           >
-            <div className="relative h-14 w-24 shrink-0 overflow-hidden rounded-lg border border-zinc-800 bg-zinc-900">
+            <div className="relative h-14 w-24 shrink-0 overflow-hidden rounded-lg border border-border-subtle bg-canvas">
               {video.thumbnailUrl ? (
                 <Image
                   src={video.thumbnailUrl}
@@ -125,20 +125,20 @@ export function StudioVideoRow({ video }: { video: StudioVideo }) {
                   className="object-cover"
                 />
               ) : (
-                <div className="flex h-full w-full items-center justify-center text-zinc-600">
+                <div className="flex h-full w-full items-center justify-center text-muted">
                   <PlayIcon size={20} weight="fill" />
                 </div>
               )}
             </div>
             <div className="min-w-0">
-              <p className="line-clamp-1 font-medium text-zinc-100 group-hover:text-emerald-400 transition-colors">
+              <p className="line-clamp-1 font-medium text-foreground transition-colors group-hover:text-accent-soft-fg">
                 {video.title}
               </p>
               <div className="mt-1 flex flex-wrap items-center gap-2">
-                <span className="rounded-full border border-zinc-700 bg-zinc-900 px-2 py-0.5 text-[10px] font-medium text-emerald-400">
+                <span className="rounded-full border border-border-strong bg-canvas px-2 py-0.5 text-[10px] font-medium text-accent-soft-fg">
                   {video.category}
                 </span>
-                <p className="line-clamp-1 text-xs text-zinc-500">
+                <p className="line-clamp-1 text-xs text-muted">
                   {video.description || "No description"}
                 </p>
               </div>
@@ -149,11 +149,11 @@ export function StudioVideoRow({ video }: { video: StudioVideo }) {
           )}
         </td>
 
-        <td className="hidden px-4 py-3 text-xs text-zinc-300 md:table-cell">
+        <td className="hidden px-4 py-3 text-xs text-secondary md:table-cell">
           {formatViews(video.views)}
         </td>
 
-        <td className="hidden px-4 py-3 text-xs text-zinc-400 sm:table-cell">
+        <td className="hidden px-4 py-3 text-xs text-muted sm:table-cell">
           {new Date(video.createdAt).toLocaleDateString("en-US", {
             month: "short",
             day: "numeric",
@@ -164,7 +164,7 @@ export function StudioVideoRow({ video }: { video: StudioVideo }) {
         <td className="px-4 py-3 text-right">
           {confirming ? (
             <div className="inline-flex items-center gap-2">
-              <span className="text-xs font-medium text-zinc-400">Delete?</span>
+              <span className="text-xs font-medium text-muted">Delete?</span>
               <button
                 type="button"
                 disabled={isPending}
@@ -178,7 +178,7 @@ export function StudioVideoRow({ video }: { video: StudioVideo }) {
                 type="button"
                 disabled={isPending}
                 onClick={() => setConfirming(false)}
-                className="inline-flex items-center gap-1 rounded-lg border border-zinc-700 bg-zinc-900 px-2.5 py-1.5 text-xs font-medium text-zinc-300 transition hover:bg-zinc-800"
+                className="inline-flex items-center gap-1 rounded-lg border border-border-strong bg-canvas px-2.5 py-1.5 text-xs font-medium text-secondary transition hover:bg-surface-hover"
               >
                 <XIcon size={14} weight="bold" />
                 Cancel
@@ -189,7 +189,7 @@ export function StudioVideoRow({ video }: { video: StudioVideo }) {
               <button
                 type="button"
                 onClick={openEditor}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-1.5 text-xs font-medium text-zinc-200 transition hover:border-emerald-500/40 hover:text-emerald-400"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-border-subtle bg-canvas px-3 py-1.5 text-xs font-medium text-secondary transition hover:border-accent/40 hover:text-accent-soft-fg"
               >
                 <PencilSimpleIcon size={15} />
                 Edit
@@ -197,7 +197,7 @@ export function StudioVideoRow({ video }: { video: StudioVideo }) {
               <button
                 type="button"
                 onClick={() => setConfirming(true)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-1.5 text-xs font-medium text-red-400 transition hover:border-red-500/40 hover:bg-red-500/10"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-border-subtle bg-canvas px-3 py-1.5 text-xs font-medium text-red-400 transition hover:border-red-500/40 hover:bg-red-500/10"
               >
                 <TrashIcon size={15} />
                 Delete
@@ -209,20 +209,20 @@ export function StudioVideoRow({ video }: { video: StudioVideo }) {
 
       {editing && (
         <tr>
-          <td colSpan={4} className="bg-zinc-950/90 p-5">
+          <td colSpan={4} className="bg-canvas/90 p-5">
             <form
               onSubmit={handleSave}
-              className="mx-auto max-w-2xl space-y-4 rounded-xl border border-zinc-800 bg-black p-5"
+              className="mx-auto max-w-2xl space-y-4 rounded-xl border border-border-subtle bg-surface p-5"
             >
               <div className="flex items-center justify-between">
-                <h3 className="text-sm font-bold text-white">
+                <h3 className="text-sm font-bold text-foreground">
                   Edit Video Details
                 </h3>
                 <button
                   type="button"
                   onClick={closeEditor}
                   aria-label="Close editor"
-                  className="text-zinc-400 hover:text-white"
+                  className="text-muted hover:text-foreground"
                 >
                   <XIcon size={18} />
                 </button>
@@ -234,11 +234,11 @@ export function StudioVideoRow({ video }: { video: StudioVideo }) {
                 <div className="mb-1 flex items-center justify-between">
                   <label
                     htmlFor={`edit-title-${video.id}`}
-                    className="block text-xs text-zinc-400"
+                    className="block text-xs text-muted"
                   >
                     Title
                   </label>
-                  <span className="text-[11px] text-zinc-500">
+                  <span className="text-[11px] text-muted">
                     {title.length}/{INPUT_LIMITS.VIDEO_TITLE_MAX}
                   </span>
                 </div>
@@ -249,7 +249,7 @@ export function StudioVideoRow({ video }: { video: StudioVideo }) {
                   maxLength={INPUT_LIMITS.VIDEO_TITLE_MAX}
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-white focus:border-emerald-500 focus:outline-none"
+                  className="w-full rounded-lg border border-border-strong bg-canvas px-3 py-2 text-sm text-foreground focus:border-accent focus:outline-none"
                 />
               </div>
 
@@ -257,11 +257,11 @@ export function StudioVideoRow({ video }: { video: StudioVideo }) {
                 <div className="mb-1 flex items-center justify-between">
                   <label
                     htmlFor={`edit-desc-${video.id}`}
-                    className="block text-xs text-zinc-400"
+                    className="block text-xs text-muted"
                   >
                     Description
                   </label>
-                  <span className="text-[11px] text-zinc-500">
+                  <span className="text-[11px] text-muted">
                     {description.length}/{INPUT_LIMITS.VIDEO_DESCRIPTION_MAX}
                   </span>
                 </div>
@@ -271,7 +271,7 @@ export function StudioVideoRow({ video }: { video: StudioVideo }) {
                   maxLength={INPUT_LIMITS.VIDEO_DESCRIPTION_MAX}
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-white focus:border-emerald-500 focus:outline-none"
+                  className="w-full rounded-lg border border-border-strong bg-canvas px-3 py-2 text-sm text-foreground focus:border-accent focus:outline-none"
                 />
               </div>
 
@@ -279,7 +279,7 @@ export function StudioVideoRow({ video }: { video: StudioVideo }) {
                 <div>
                   <label
                     htmlFor={`edit-cat-${video.id}`}
-                    className="mb-1 block text-xs text-zinc-400"
+                    className="mb-1 block text-xs text-muted"
                   >
                     Category
                   </label>
@@ -289,7 +289,7 @@ export function StudioVideoRow({ video }: { video: StudioVideo }) {
                     onChange={(e) =>
                       setCategory(e.target.value as VideoCategory)
                     }
-                    className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-white focus:border-emerald-500 focus:outline-none"
+                    className="w-full rounded-lg border border-border-strong bg-canvas px-3 py-2 text-sm text-foreground focus:border-accent focus:outline-none"
                   >
                     {VIDEO_CATEGORIES.map((cat) => (
                       <option key={cat} value={cat}>
@@ -302,7 +302,7 @@ export function StudioVideoRow({ video }: { video: StudioVideo }) {
                 <div>
                   <label
                     htmlFor={`edit-tags-${video.id}`}
-                    className="mb-1 block text-xs text-zinc-400"
+                    className="mb-1 block text-xs text-muted"
                   >
                     Tags (comma separated)
                   </label>
@@ -311,14 +311,14 @@ export function StudioVideoRow({ video }: { video: StudioVideo }) {
                     type="text"
                     value={tagsInput}
                     onChange={(e) => setTagsInput(e.target.value)}
-                    className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-white focus:border-emerald-500 focus:outline-none"
+                    className="w-full rounded-lg border border-border-strong bg-canvas px-3 py-2 text-sm text-foreground focus:border-accent focus:outline-none"
                   />
                 </div>
               </div>
 
               <div className="flex flex-wrap items-center gap-4">
                 {thumbnailUrl && (
-                  <div className="relative h-16 w-28 overflow-hidden rounded-lg border border-zinc-800">
+                  <div className="relative h-16 w-28 overflow-hidden rounded-lg border border-border-subtle">
                     <Image
                       src={thumbnailUrl}
                       alt="Current thumbnail"
@@ -332,7 +332,7 @@ export function StudioVideoRow({ video }: { video: StudioVideo }) {
                   endpoint="thumbnailUploader"
                   appearance={{
                     button:
-                      "rounded-full border border-zinc-700 bg-zinc-900 px-3.5 py-1.5 text-xs font-semibold text-zinc-200 hover:bg-zinc-800 h-auto w-auto",
+                      "rounded-full border border-border-strong bg-canvas px-3.5 py-1.5 text-xs font-semibold text-secondary hover:bg-surface-hover h-auto w-auto",
                     allowedContent: "hidden",
                   }}
                   content={{
@@ -354,14 +354,14 @@ export function StudioVideoRow({ video }: { video: StudioVideo }) {
                 <button
                   type="button"
                   onClick={closeEditor}
-                  className="rounded-full border border-zinc-700 px-4 py-1.5 text-xs text-zinc-300 hover:bg-zinc-900"
+                  className="rounded-full border border-border-strong px-4 py-1.5 text-xs text-secondary hover:bg-surface-hover"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isPending}
-                  className="rounded-full bg-emerald-500 px-5 py-1.5 text-xs font-bold text-black hover:bg-emerald-400 disabled:opacity-50"
+                  className="rounded-full bg-accent px-5 py-1.5 text-xs font-bold text-accent-ink hover:bg-accent-hover disabled:opacity-50"
                 >
                   {isPending ? "Saving..." : "Save Changes"}
                 </button>

@@ -38,18 +38,18 @@ async function StudioContent() {
 
   return (
     <>
-      <div className="border-b border-zinc-800 bg-black px-6 py-4">
+      <div className="border-b border-border-subtle bg-canvas px-6 py-4">
         <details className="group">
           <summary className="flex cursor-pointer list-none items-center justify-between">
             <div>
-              <h1 className="text-lg font-bold text-zinc-100">
+              <h1 className="text-lg font-bold text-foreground">
                 Channel Content
               </h1>
-              <p className="text-xs text-zinc-400">
+              <p className="text-xs text-muted">
                 Manage your uploaded videos ({totalVideos})
               </p>
             </div>
-            <span className="rounded-full bg-emerald-500 px-4 py-1.5 text-xs font-bold text-black transition hover:bg-emerald-400">
+            <span className="rounded-full bg-accent px-4 py-1.5 text-xs font-bold text-accent-ink transition hover:bg-accent-hover">
               + Upload Video
             </span>
           </summary>
@@ -62,19 +62,19 @@ async function StudioContent() {
 
       <main className="flex-1 p-6">
         {myVideos.length === 0 ? (
-          <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-zinc-800 py-20 text-center">
-            <p className="text-base font-semibold text-zinc-300">
+          <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border-subtle py-20 text-center">
+            <p className="text-base font-semibold text-secondary">
               You haven&apos;t uploaded any videos yet
             </p>
-            <p className="mt-1 text-xs text-zinc-500">
+            <p className="mt-1 text-xs text-muted">
               Click &quot;+ Upload Video&quot; in the top right to publish your
               first video.
             </p>
           </div>
         ) : (
-          <div className="overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950">
+          <div className="overflow-hidden rounded-xl border border-border-subtle bg-surface">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-zinc-800 bg-zinc-900/60 text-xs uppercase text-zinc-400">
+              <thead className="border-b border-border-subtle bg-surface-hover/60 text-xs uppercase text-muted">
                 <tr>
                   <th className="px-4 py-3">Video</th>
                   <th className="hidden px-4 py-3 md:table-cell">Views</th>
@@ -82,7 +82,7 @@ async function StudioContent() {
                   <th className="px-4 py-3 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-800">
+              <tbody className="divide-y divide-border-subtle">
                 {myVideos.map((video) => (
                   <StudioVideoRow key={video.id} video={video} />
                 ))}
@@ -99,7 +99,7 @@ export default function StudioPage() {
   return (
     <Suspense
       fallback={
-        <div className="p-6 text-sm text-zinc-400">Loading your videos...</div>
+        <div className="p-6 text-sm text-muted">Loading your videos...</div>
       }
     >
       <StudioContent />

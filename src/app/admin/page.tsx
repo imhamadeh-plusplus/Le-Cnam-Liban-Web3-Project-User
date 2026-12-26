@@ -25,24 +25,24 @@ async function AdminContent() {
   if (dbUser?.role !== "ADMIN") {
     return (
       <main className="flex flex-1 items-center justify-center p-6">
-        <div className="w-full max-w-md rounded-2xl border border-zinc-800 bg-zinc-950 p-8 text-center">
+        <div className="w-full max-w-md rounded-2xl border border-border-subtle bg-surface p-8 text-center">
           <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full border border-red-900/50 bg-red-950/40 text-red-400">
             <LockSimpleIcon size={22} weight="bold" />
           </div>
-          <h1 className="text-lg font-bold text-white">
+          <h1 className="text-lg font-bold text-foreground">
             Admin Access Required
           </h1>
-          <p className="mt-2 text-xs leading-relaxed text-zinc-400">
+          <p className="mt-2 text-xs leading-relaxed text-muted">
             Your account does not have administrator privileges. Promote an
             account locally using{" "}
-            <code className="rounded bg-zinc-900 px-1.5 py-0.5 text-emerald-400">
+            <code className="rounded bg-canvas px-1.5 py-0.5 text-accent-soft-fg">
               npx tsx scripts/set-role.ts {dbUser?.username ?? "username"} ADMIN
             </code>
             .
           </p>
           <Link
             href="/"
-            className="mt-6 inline-block rounded-full bg-white px-5 py-2 text-xs font-bold text-black hover:bg-zinc-200"
+            className="mt-6 inline-block rounded-full bg-pill-active px-5 py-2 text-xs font-bold text-pill-active-fg hover:opacity-90"
           >
             Back to Home
           </Link>
@@ -62,9 +62,7 @@ export default function AdminPage() {
   return (
     <Suspense
       fallback={
-        <div className="p-6 text-sm text-zinc-400">
-          Loading admin analytics...
-        </div>
+        <div className="p-6 text-sm text-muted">Loading admin analytics...</div>
       }
     >
       <AdminContent />

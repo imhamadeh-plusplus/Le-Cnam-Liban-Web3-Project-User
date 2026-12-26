@@ -28,20 +28,20 @@ async function ExploreContent() {
 
   return (
     <main className="flex-1 space-y-8 p-6">
-      <div className="flex items-center gap-3 border-b border-zinc-800 pb-4">
-        <div className="flex h-9 w-9 items-center justify-center rounded-full border border-emerald-500/30 bg-emerald-500/10 text-emerald-400">
+      <div className="flex items-center gap-3 border-b border-border-subtle pb-4">
+        <div className="flex h-9 w-9 items-center justify-center rounded-full border border-accent/30 bg-accent-soft text-accent-soft-fg">
           <CompassIcon size={18} weight="fill" />
         </div>
         <div>
-          <h1 className="text-lg font-bold text-zinc-100">Explore Watchly</h1>
-          <p className="text-xs text-zinc-400">
+          <h1 className="text-lg font-bold text-foreground">Explore Watchly</h1>
+          <p className="text-xs text-muted">
             Browse by category, trending tags, and top watched videos
           </p>
         </div>
       </div>
 
       <section>
-        <h2 className="mb-3 text-xs font-bold uppercase tracking-wider text-zinc-400">
+        <h2 className="mb-3 text-xs font-bold uppercase tracking-wider text-muted">
           Categories
         </h2>
         <div className="flex flex-wrap gap-2">
@@ -49,7 +49,7 @@ async function ExploreContent() {
             <Link
               key={cat}
               href={`/?category=${encodeURIComponent(cat)}`}
-              className="rounded-xl border border-zinc-800 bg-zinc-950 px-4 py-2 text-xs font-semibold text-zinc-200 transition hover:border-emerald-500/50 hover:text-emerald-400"
+              className="rounded-xl border border-border-subtle bg-surface px-4 py-2 text-xs font-semibold text-secondary transition hover:border-accent/50 hover:text-accent-soft-fg"
             >
               {cat}
             </Link>
@@ -59,7 +59,7 @@ async function ExploreContent() {
 
       {topTags.length > 0 && (
         <section>
-          <h2 className="mb-3 text-xs font-bold uppercase tracking-wider text-zinc-400">
+          <h2 className="mb-3 text-xs font-bold uppercase tracking-wider text-muted">
             Popular Tags
           </h2>
           <div className="flex flex-wrap gap-2">
@@ -67,9 +67,9 @@ async function ExploreContent() {
               <Link
                 key={tag}
                 href={`/?tag=${encodeURIComponent(tag)}`}
-                className="rounded-full border border-zinc-800 bg-zinc-900 px-3 py-1 text-xs text-emerald-400 transition hover:border-emerald-500"
+                className="rounded-full border border-border-subtle bg-surface px-3 py-1 text-xs text-accent-soft-fg transition hover:border-accent"
               >
-                #{tag} <span className="text-zinc-500">({count})</span>
+                #{tag} <span className="text-muted">({count})</span>
               </Link>
             ))}
           </div>
@@ -78,12 +78,12 @@ async function ExploreContent() {
 
       <section>
         <div className="mb-4 flex items-center gap-2">
-          <FlameIcon size={18} weight="fill" className="text-emerald-400" />
-          <h2 className="text-sm font-bold text-zinc-100">Trending Videos</h2>
+          <FlameIcon size={18} weight="fill" className="text-accent-soft-fg" />
+          <h2 className="text-sm font-bold text-foreground">Trending Videos</h2>
         </div>
 
         {videos.length === 0 ? (
-          <p className="rounded-xl border border-dashed border-zinc-800 py-16 text-center text-xs text-zinc-500">
+          <p className="rounded-xl border border-dashed border-border-subtle py-16 text-center text-xs text-muted">
             No videos uploaded yet.
           </p>
         ) : (
@@ -102,7 +102,7 @@ export default function ExplorePage() {
   return (
     <Suspense
       fallback={
-        <div className="p-6 text-sm text-zinc-400">Loading explore...</div>
+        <div className="p-6 text-sm text-muted">Loading explore...</div>
       }
     >
       <ExploreContent />

@@ -48,7 +48,7 @@ export function RefreshAiFeedButton() {
         type="button"
         onClick={handleRefresh}
         disabled={isPending || cooldown > 0}
-        className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-300 transition hover:bg-emerald-500/20 disabled:opacity-50"
+        className="inline-flex items-center gap-1.5 rounded-full border border-accent/30 bg-accent-soft px-3 py-1 text-xs font-semibold text-accent-soft-fg transition hover:opacity-90 disabled:opacity-50"
       >
         <ArrowsClockwiseIcon
           size={13}
@@ -58,13 +58,11 @@ export function RefreshAiFeedButton() {
         <span>{isPending ? "Ranking..." : "Refresh AI Feed"}</span>
       </button>
       {cooldown > 0 ? (
-        <span className="text-[11px] text-zinc-400">
+        <span className="text-[11px] text-muted">
           Up to date (wait {cooldown}s)
         </span>
       ) : (
-        feedback && (
-          <span className="text-[11px] text-zinc-400">{feedback}</span>
-        )
+        feedback && <span className="text-[11px] text-muted">{feedback}</span>
       )}
     </div>
   );

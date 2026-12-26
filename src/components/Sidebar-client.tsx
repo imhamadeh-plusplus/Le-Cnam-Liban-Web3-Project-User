@@ -1,8 +1,10 @@
 "use client";
 
 import {
+  CaretDownIcon,
   ClockCounterClockwiseIcon,
   CompassIcon,
+  GearIcon,
   HouseIcon,
   ListIcon,
   PlusIcon,
@@ -14,7 +16,7 @@ import {
 } from "@phosphor-icons/react";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useSidebar } from "./Sidebar-context";
 
 export interface SidebarChannel {
@@ -53,12 +55,18 @@ function FullSidebarContent({
   isAdmin: boolean;
   onNavigate: () => void;
 }) {
+  const [moreOpen, setMoreOpen] = useState(() =>
+    pathname.startsWith("/settings"),
+  );
+
   const libraryNav = [
     { label: "Your Channel", href: channelHref, icon: UserCircleIcon },
     { label: "Your Videos", href: "/studio", icon: VideoCameraIcon },
     { label: "Liked Videos", href: "/liked", icon: ThumbsUpIcon },
     { label: "History", href: "/history", icon: ClockCounterClockwiseIcon },
   ];
+
+  const isSettingsActive = pathname.startsWith("/settings");
 
   return (
     <>
@@ -73,9 +81,9 @@ function FullSidebarContent({
                 key={item.href}
                 href={item.href}
                 onClick={onNavigate}
-                className={`flex items-center gap-4 px-4 py-2.5 rounded-full text-[15px] transition-colors ${
+                className={`flex items-center gap-4 rounded-full px-4 py-2.5 text-[15px] transition-colors ${
                   isActive
-                    ? "font-bold text-foreground bg-surface"
+                    ? "bg-surface font-bold text-foreground"
                     : "font-medium text-muted hover:bg-surface-hover hover:text-foreground"
                 }`}
               >
@@ -89,11 +97,11 @@ function FullSidebarContent({
         <div className="border-t border-border-subtle" />
 
         <div className="space-y-2">
-          <div className="px-4 flex items-center justify-between">
+          <div className="flex items-center justify-between px-4">
             <Link
               href="/subscriptions"
               onClick={onNavigate}
-              className="text-xs font-semibold uppercase tracking-wider text-muted hover:text-foreground transition-colors"
+              className="text-xs font-semibold uppercase tracking-wider text-muted transition-colors hover:text-foreground"
             >
               Subscriptions
             </Link>
@@ -109,7 +117,7 @@ function FullSidebarContent({
               <Link
                 href="/login"
                 onClick={onNavigate}
-                className="text-accent hover:underline font-medium"
+                className="font-medium text-accent hover:underline"
               >
                 Sign in
               </Link>{" "}
@@ -132,23 +140,23 @@ function FullSidebarContent({
                     key={sub.id}
                     href={subHref}
                     onClick={onNavigate}
-                    className={`flex items-center justify-between px-4 py-2 rounded-full text-sm transition-colors ${
+                    className={`flex items-center justify-between rounded-full px-4 py-2 text-sm transition-colors ${
                       isSubActive
                         ? "bg-surface font-semibold text-foreground"
                         : "text-secondary hover:bg-surface-hover"
                     }`}
                   >
-                    <div className="flex items-center gap-3 min-w-0">
+                    <div className="flex min-w-0 items-center gap-3">
                       {sub.image ? (
                         <Image
                           src={sub.image}
                           alt={sub.name}
                           width={24}
                           height={24}
-                          className="h-6 w-6 rounded-full object-cover shrink-0 border border-border-subtle"
+                          className="h-6 w-6 shrink-0 rounded-full border border-border-subtle object-cover"
                         />
                       ) : (
-                        <span className="h-6 w-6 rounded-full bg-accent shrink-0 flex items-center justify-center text-[11px] font-bold text-accent-ink">
+                        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent text-[11px] font-bold text-accent-ink">
                           {sub.name.charAt(0).toUpperCase()}
                         </span>
                       )}
@@ -158,7 +166,7 @@ function FullSidebarContent({
                     {sub.hasNew && (
                       <span
                         title="New video"
-                        className="h-2 w-2 rounded-full bg-accent shrink-0"
+                        className="h-2 w-2 shrink-0 rounded-full bg-accent"
                       />
                     )}
                   </Link>
@@ -174,7 +182,7 @@ function FullSidebarContent({
           <Link
             href={channelHref}
             onClick={onNavigate}
-            className="block px-4 text-xs font-semibold uppercase tracking-wider text-muted hover:text-foreground transition-colors"
+            className="block px-4 text-xs font-semibold uppercase tracking-wider text-muted transition-colors hover:text-foreground"
           >
             You
           </Link>
@@ -188,9 +196,9 @@ function FullSidebarContent({
                 key={item.href}
                 href={item.href}
                 onClick={onNavigate}
-                className={`flex items-center gap-4 px-4 py-2.5 rounded-full text-[15px] transition-colors ${
+                className={`flex items-center gap-4 rounded-full px-4 py-2.5 text-[15px] transition-colors ${
                   isActive
-                    ? "font-bold text-foreground bg-surface"
+                    ? "bg-surface font-bold text-foreground"
                     : "font-medium text-muted hover:bg-surface-hover hover:text-foreground"
                 }`}
               >
@@ -204,9 +212,9 @@ function FullSidebarContent({
             <Link
               href="/admin"
               onClick={onNavigate}
-              className={`flex items-center gap-4 px-4 py-2.5 rounded-full text-[15px] transition-colors ${
+              className={`flex items-center gap-4 rounded-full px-4 py-2.5 text-[15px] transition-colors ${
                 pathname === "/admin"
-                  ? "font-bold text-accent-soft-fg bg-accent-soft border border-accent/30"
+                  ? "border border-accent/30 bg-accent-soft font-bold text-accent-soft-fg"
                   : "font-medium text-accent-soft-fg hover:bg-accent-soft"
               }`}
             >
@@ -218,13 +226,51 @@ function FullSidebarContent({
             </Link>
           )}
         </div>
+
+        <div className="border-t border-border-subtle" />
+
+        <div className="space-y-1">
+          <button
+            type="button"
+            onClick={() => setMoreOpen((prev) => !prev)}
+            aria-expanded={moreOpen}
+            className="flex w-full items-center justify-between rounded-full px-4 py-2.5 text-[15px] font-medium text-muted transition-colors hover:bg-surface-hover hover:text-foreground"
+          >
+            <span>More</span>
+            <CaretDownIcon
+              size={16}
+              weight="bold"
+              className={`transition-transform duration-200 ${
+                moreOpen ? "rotate-180" : ""
+              }`}
+            />
+          </button>
+
+          {moreOpen && (
+            <Link
+              href="/settings"
+              onClick={onNavigate}
+              className={`flex items-center gap-4 rounded-full px-4 py-2.5 text-[15px] transition-colors ${
+                isSettingsActive
+                  ? "bg-surface font-bold text-foreground"
+                  : "font-medium text-muted hover:bg-surface-hover hover:text-foreground"
+              }`}
+            >
+              <GearIcon
+                size={22}
+                weight={isSettingsActive ? "fill" : "regular"}
+              />
+              <span>Settings</span>
+            </Link>
+          )}
+        </div>
       </div>
 
-      <div className="pt-2 mt-2">
+      <div className="mt-2 pt-2">
         <Link
           href="/upload"
           onClick={onNavigate}
-          className="flex items-center justify-center gap-2 w-full py-3 px-4 rounded-full bg-pill-active text-pill-active-fg font-bold text-sm hover:opacity-90 transition-opacity"
+          className="flex w-full items-center justify-center gap-2 rounded-full bg-pill-active px-4 py-3 text-sm font-bold text-pill-active-fg transition-opacity hover:opacity-90"
         >
           <PlusIcon size={18} weight="bold" />
           <span>Upload Video</span>
@@ -276,14 +322,14 @@ export function SidebarClient({
   return (
     <>
       {isDrawerOpen && (
-        <div className="fixed inset-0 z-50 flex">
+        <div className="fixed inset-0 z-50 flex overflow-hidden">
           <button
             type="button"
             aria-label="Close navigation menu"
             onClick={closeDrawer}
-            className="fixed inset-0 bg-black/60 backdrop-blur-md"
+            className="fixed inset-0 bg-canvas/55 backdrop-blur-xs"
           />
-          <aside className="relative z-10 flex h-full w-64 flex-col justify-start gap-4 border-r border-border-subtle bg-canvas px-3 py-4 text-foreground overflow-y-auto">
+          <aside className="relative z-10 flex h-full w-64 shrink-0 flex-col justify-start gap-4 overflow-y-auto border-r border-border-subtle bg-canvas px-3 py-4 text-foreground [scrollbar-color:var(--border-strong)_var(--bg-canvas)] scrollbar-thin [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-track]:bg-canvas [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-border-strong">
             <div className="mb-4 flex items-center gap-3 px-1">
               <button
                 type="button"
@@ -320,7 +366,7 @@ export function SidebarClient({
       )}
 
       {isWatchPage || isSettingsPage ? null : isCollapsed ? (
-        <aside className="hidden md:flex w-18 shrink-0 border-r border-border-subtle bg-canvas text-foreground h-[calc(100vh-4rem)] sticky top-16 flex-col items-center py-3 gap-1">
+        <aside className="sticky top-16 hidden h-[calc(100vh-4rem)] w-18 shrink-0 flex-col items-center gap-1 border-r border-border-subtle bg-canvas py-3 text-foreground md:flex">
           {miniNav.map((item) => {
             const Icon = item.icon;
             const isActive = pathname === item.href;
@@ -336,7 +382,7 @@ export function SidebarClient({
                 }`}
               >
                 <Icon size={22} weight={isActive ? "fill" : "regular"} />
-                <span className="truncate max-w-full px-1">{item.label}</span>
+                <span className="max-w-full truncate px-1">{item.label}</span>
               </Link>
             );
           })}
@@ -354,12 +400,27 @@ export function SidebarClient({
                 size={22}
                 weight={pathname === "/admin" ? "fill" : "regular"}
               />
-              <span className="truncate max-w-full px-1">Admin</span>
+              <span className="max-w-full truncate px-1">Admin</span>
             </Link>
           )}
+
+          <Link
+            href="/settings"
+            className={`flex w-16 flex-col items-center justify-center gap-1 rounded-xl py-3 text-[10px] transition-colors ${
+              pathname.startsWith("/settings")
+                ? "bg-surface font-semibold text-foreground"
+                : "text-muted hover:bg-surface-hover hover:text-foreground"
+            }`}
+          >
+            <GearIcon
+              size={22}
+              weight={pathname.startsWith("/settings") ? "fill" : "regular"}
+            />
+            <span className="max-w-full truncate px-1">More</span>
+          </Link>
         </aside>
       ) : (
-        <aside className="hidden md:flex w-64 shrink-0 border-r border-border-subtle bg-canvas text-foreground h-[calc(100vh-4rem)] sticky top-16 flex-col justify-start gap-6 px-3 py-4 overflow-y-auto [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-track]:bg-canvas [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-border-strong hover:[&::-webkit-scrollbar-thumb]:bg-muted">
+        <aside className="sticky top-16 hidden h-[calc(100vh-4rem)] w-64 shrink-0 flex-col justify-start gap-6 overflow-y-auto border-r border-border-subtle bg-canvas px-3 py-4 text-foreground md:flex [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-track]:bg-canvas [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-border-strong hover:[&::-webkit-scrollbar-thumb]:bg-muted">
           <FullSidebarContent
             pathname={pathname}
             channelHref={channelHref}

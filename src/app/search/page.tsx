@@ -17,8 +17,8 @@ async function SearchResults({ searchParams }: SearchPageProps) {
   if (!query) {
     return (
       <main className="flex-1 p-6">
-        <div className="rounded-xl border border-dashed border-zinc-800 py-20 text-center">
-          <p className="text-sm font-medium text-zinc-400">
+        <div className="rounded-xl border border-dashed border-border-subtle py-20 text-center">
+          <p className="text-sm font-medium text-muted">
             Type a keyword in the search bar above to find videos or channels.
           </p>
         </div>
@@ -65,25 +65,25 @@ async function SearchResults({ searchParams }: SearchPageProps) {
   const hasResults = videos.length > 0 || channels.length > 0;
 
   return (
-    <main className="flex-1 p-6 space-y-8">
-      <div className="border-b border-zinc-800 pb-4">
-        <h1 className="text-lg font-bold text-zinc-100">
+    <main className="flex-1 space-y-8 p-6">
+      <div className="border-b border-border-subtle pb-4">
+        <h1 className="text-lg font-bold text-foreground">
           Results for{" "}
-          <span className="text-emerald-400">&ldquo;{query}&rdquo;</span>
+          <span className="text-accent-soft-fg">&ldquo;{query}&rdquo;</span>
         </h1>
-        <p className="mt-1 text-xs text-zinc-400">
+        <p className="mt-1 text-xs text-muted">
           {channels.length} {channels.length === 1 ? "channel" : "channels"}{" "}
           &bull; {videos.length} {videos.length === 1 ? "video" : "videos"}
         </p>
       </div>
 
       {!hasResults ? (
-        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-zinc-800 py-20 text-center">
-          <MagnifyingGlassIcon size={28} className="mb-3 text-zinc-600" />
-          <p className="text-base font-semibold text-zinc-300">
+        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border-subtle py-20 text-center">
+          <MagnifyingGlassIcon size={28} className="mb-3 text-muted" />
+          <p className="text-base font-semibold text-secondary">
             No matches found
           </p>
-          <p className="mt-1 text-xs text-zinc-500">
+          <p className="mt-1 text-xs text-muted">
             Try searching for a different video title, tag, or channel name.
           </p>
         </div>
@@ -91,13 +91,15 @@ async function SearchResults({ searchParams }: SearchPageProps) {
         <>
           {channels.length > 0 && (
             <section>
-              <h2 className="mb-4 text-sm font-bold text-zinc-300">Channels</h2>
+              <h2 className="mb-4 text-sm font-bold text-secondary">
+                Channels
+              </h2>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {channels.map((channel) => (
                   <Link
                     key={channel.id}
                     href={channel.username ? `/@${channel.username}` : "/"}
-                    className="flex items-center gap-3.5 rounded-xl border border-zinc-800 bg-zinc-950 p-4 transition-colors hover:border-zinc-600"
+                    className="flex items-center gap-3.5 rounded-xl border border-border-subtle bg-surface p-4 transition-colors hover:border-border-strong"
                   >
                     {channel.image ? (
                       <Image
@@ -105,18 +107,18 @@ async function SearchResults({ searchParams }: SearchPageProps) {
                         alt={channel.name}
                         width={48}
                         height={48}
-                        className="h-12 w-12 shrink-0 rounded-full border border-zinc-800 object-cover"
+                        className="h-12 w-12 shrink-0 rounded-full border border-border-subtle object-cover"
                       />
                     ) : (
-                      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-emerald-500 text-base font-bold text-black">
+                      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-accent text-base font-bold text-accent-ink">
                         {channel.name.charAt(0).toUpperCase()}
                       </span>
                     )}
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-bold text-zinc-100">
+                      <p className="truncate text-sm font-bold text-foreground">
                         {channel.name}
                       </p>
-                      <p className="truncate text-xs text-zinc-400">
+                      <p className="truncate text-xs text-muted">
                         {channel.username ? `@${channel.username} • ` : ""}
                         {channel._count.videos}{" "}
                         {channel._count.videos === 1 ? "video" : "videos"}
@@ -130,7 +132,7 @@ async function SearchResults({ searchParams }: SearchPageProps) {
 
           {videos.length > 0 && (
             <section>
-              <h2 className="mb-4 text-sm font-bold text-zinc-300">Videos</h2>
+              <h2 className="mb-4 text-sm font-bold text-secondary">Videos</h2>
               <div className="grid grid-cols-1 gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
                 {videos.map((video) => (
                   <VideoCard key={video.id} video={video} />
@@ -147,7 +149,7 @@ async function SearchResults({ searchParams }: SearchPageProps) {
 export default function SearchPage({ searchParams }: SearchPageProps) {
   return (
     <Suspense
-      fallback={<div className="p-6 text-sm text-zinc-400">Searching...</div>}
+      fallback={<div className="p-6 text-sm text-muted">Searching...</div>}
     >
       <SearchResults searchParams={searchParams} />
     </Suspense>

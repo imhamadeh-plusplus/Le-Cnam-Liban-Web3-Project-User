@@ -29,7 +29,7 @@ export default function ChannelRootPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-black text-zinc-400 p-6">
+        <div className="min-h-screen bg-canvas text-muted p-6">
           Loading channel...
         </div>
       }

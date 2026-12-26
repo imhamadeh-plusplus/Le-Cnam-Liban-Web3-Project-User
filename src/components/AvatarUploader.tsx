@@ -24,17 +24,17 @@ export function AvatarUploader({
   }, [currentImage]);
 
   return (
-    <div className="flex flex-col items-center gap-2 shrink-0">
+    <div className="flex shrink-0 flex-col items-center gap-2">
       {image ? (
         <Image
           src={image}
           alt={name}
           width={96}
           height={96}
-          className="h-24 w-24 shrink-0 rounded-full border-4 border-black object-cover"
+          className="h-24 w-24 shrink-0 rounded-full border-4 border-canvas object-cover"
         />
       ) : (
-        <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-full border-4 border-black bg-emerald-500 text-3xl font-extrabold text-black">
+        <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-full border-4 border-canvas bg-accent text-3xl font-extrabold text-accent-ink">
           {name.charAt(0).toUpperCase()}
         </div>
       )}
@@ -45,7 +45,7 @@ export function AvatarUploader({
             endpoint="avatarUploader"
             appearance={{
               button:
-                "rounded-full border border-zinc-700 bg-zinc-900 px-3 py-1 text-[11px] font-semibold text-zinc-200 hover:bg-zinc-800 h-auto w-auto ut-uploading:opacity-50",
+                "rounded-full border border-border-strong bg-surface px-3 py-1 text-[11px] font-semibold text-secondary hover:bg-surface-hover h-auto w-auto ut-uploading:opacity-50",
               allowedContent: "hidden",
             }}
             content={{
@@ -99,7 +99,7 @@ export function BannerUploader({
   }, [currentBanner]);
 
   return (
-    <div className="relative h-36 w-full overflow-hidden border-b border-zinc-800">
+    <div className="relative h-36 w-full overflow-hidden border-b border-border-subtle">
       {banner ? (
         <Image
           src={banner}
@@ -110,7 +110,7 @@ export function BannerUploader({
           className="object-cover"
         />
       ) : (
-        <div className="h-full w-full bg-linear-to-r from-zinc-900 via-emerald-950/30 to-zinc-900" />
+        <div className="h-full w-full bg-linear-to-r from-surface via-accent-soft to-surface" />
       )}
 
       {isOwner && (
@@ -119,7 +119,7 @@ export function BannerUploader({
             endpoint="thumbnailUploader"
             appearance={{
               button:
-                "rounded-full border border-zinc-700 bg-black/75 px-3.5 py-1.5 text-xs font-semibold text-zinc-100 backdrop-blur-sm hover:bg-zinc-900 h-auto w-auto ut-uploading:opacity-50",
+                "rounded-full border border-border-strong bg-canvas/75 px-3.5 py-1.5 text-xs font-semibold text-foreground backdrop-blur-sm hover:bg-surface h-auto w-auto ut-uploading:opacity-50",
               allowedContent: "hidden",
             }}
             content={{
@@ -145,7 +145,7 @@ export function BannerUploader({
             onUploadError={(err) => setError(`Upload failed: ${err.message}`)}
           />
           {error && (
-            <p className="rounded bg-black/80 px-2 py-0.5 text-[11px] text-red-400">
+            <p className="rounded bg-canvas/80 px-2 py-0.5 text-[11px] text-red-400">
               {error}
             </p>
           )}

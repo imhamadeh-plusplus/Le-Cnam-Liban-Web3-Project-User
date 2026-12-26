@@ -4,7 +4,7 @@
 import { PlayIcon, SparkleIcon } from "@phosphor-icons/react/dist/ssr";
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { type CSSProperties, useCallback, useState } from "react";
 import type { Prisma } from "@/generated/prisma/client";
 import { formatViews } from "@/lib/categories";
 import type { PUBLIC_USER_SELECT } from "@/lib/validation";
@@ -12,6 +12,26 @@ import type { PUBLIC_USER_SELECT } from "@/lib/validation";
 export type VideoWithUser = Prisma.VideoGetPayload<{
   include: { user: { select: typeof PUBLIC_USER_SELECT } };
 }>;
+
+function sampleThumbnailColor(src: string, onColor: (rgb: string) => void) {
+  const img = new window.Image();
+  img.crossOrigin = "anonymous";
+
+  img.onload = () => {
+    try {
+      const canvas = document.createElement("canvas");
+      canvas.width = 1;
+      canvas.height = 1;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+      ctx.drawImage(img, 0, 0, 1, 1);
+      const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;
+      onColor(`rgb(${r}, ${g}, ${b})`);
+    } catch {}
+  };
+
+  img.src = src;
+}
 
 export function VideoCard({
   video,
@@ -24,6 +44,7 @@ export function VideoCard({
 }) {
   const [thumbFailed, setThumbFailed] = useState(false);
   const [avatarFailed, setAvatarFailed] = useState(false);
+  const [ambientColor, setAmbientColor] = useState<string | null>(null);
 
   const channelName = video.user.name;
   const uploadedAt = new Date(video.createdAt).toLocaleDateString("en-US", {
@@ -34,9 +55,29 @@ export function VideoCard({
 
   const showThumbImage = Boolean(video.thumbnailUrl) && !thumbFailed;
 
+  const handleMouseEnter = useCallback(() => {
+    if (!showThumbImage || ambientColor) return;
+    sampleThumbnailColor(video.thumbnailUrl!, setAmbientColor);
+  }, [ambientColor, showThumbImage, video.thumbnailUrl]);
+
+  const cardStyle = {
+    "--card-ambient": ambientColor ?? "var(--bg-surface-hover)",
+  } as CSSProperties;
+
   return (
-    <Link href={`/watch/${video.id}`} className="group flex flex-col gap-3">
-      <div className="relative aspect-video w-full overflow-hidden rounded-xl border border-border-subtle bg-surface flex items-center justify-center transition-colors group-hover:border-border-strong">
+    <Link
+      href={`/watch/${video.id}`}
+      style={cardStyle}
+      onMouseEnter={handleMouseEnter}
+      className="group relative flex flex-col gap-3 rounded-2xl p-2 -m-2 transition-colors"
+    >
+      <div
+        aria-hidden="true"
+        style={{ backgroundColor: "var(--card-ambient)" }}
+        className="pointer-events-none absolute -inset-1 -z-10 rounded-2xl opacity-0 blur-md transition-opacity duration-200 group-hover:opacity-25"
+      />
+
+      <div className="relative flex aspect-video w-full items-center justify-center overflow-hidden rounded-xl border border-border-subtle bg-surface transition-colors group-hover:border-border-strong">
         {showThumbImage ? (
           <Image
             src={video.thumbnailUrl!}
@@ -65,7 +106,7 @@ export function VideoCard({
         </div>
       </div>
 
-      <div className="flex items-start gap-3 min-w-0">
+      <div className="flex min-w-0 items-start gap-3">
         {video.user.image && !avatarFailed ? (
           <Image
             src={video.user.image}
@@ -76,13 +117,13 @@ export function VideoCard({
             onError={() => setAvatarFailed(true)}
           />
         ) : (
-          <span className="mt-0.5 h-9 w-9 shrink-0 rounded-full bg-accent flex items-center justify-center text-xs font-bold text-accent-ink">
+          <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-bold text-accent-ink">
             {channelName.charAt(0).toUpperCase()}
           </span>
         )}
 
-        <div className="flex flex-col min-w-0">
-          <h3 className="line-clamp-2 text-sm font-bold leading-snug text-foreground group-hover:text-accent transition-colors">
+        <div className="flex min-w-0 flex-col">
+          <h3 className="line-clamp-2 text-sm font-bold leading-snug text-foreground transition-colors group-hover:text-accent">
             {video.title}
           </h3>
           <p className="mt-1 text-xs text-secondary">{channelName}</p>
