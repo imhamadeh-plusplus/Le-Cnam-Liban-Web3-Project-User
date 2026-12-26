@@ -14,7 +14,7 @@ export function NavbarLeft() {
         type="button"
         onClick={toggleSidebar}
         aria-label="Toggle sidebar"
-        className="flex h-10 w-10 items-center justify-center rounded-full text-zinc-300 transition-colors hover:bg-zinc-900 hover:text-white"
+        className="flex h-10 w-10 items-center justify-center rounded-full text-secondary transition-colors hover:bg-surface-hover hover:text-foreground"
       >
         <ListIcon size={22} weight="bold" />
       </button>

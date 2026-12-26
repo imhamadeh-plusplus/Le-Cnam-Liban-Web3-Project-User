@@ -36,7 +36,7 @@ export function VideoCard({
 
   return (
     <Link href={`/watch/${video.id}`} className="group flex flex-col gap-3">
-      <div className="relative aspect-video w-full overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900 flex items-center justify-center transition-colors group-hover:border-zinc-600">
+      <div className="relative aspect-video w-full overflow-hidden rounded-xl border border-border-subtle bg-surface flex items-center justify-center transition-colors group-hover:border-border-strong">
         {showThumbImage ? (
           <Image
             src={video.thumbnailUrl!}
@@ -72,26 +72,26 @@ export function VideoCard({
             alt={channelName}
             width={36}
             height={36}
-            className="mt-0.5 h-9 w-9 shrink-0 rounded-full border border-zinc-800 object-cover"
+            className="mt-0.5 h-9 w-9 shrink-0 rounded-full border border-border-subtle object-cover"
             onError={() => setAvatarFailed(true)}
           />
         ) : (
-          <span className="mt-0.5 h-9 w-9 shrink-0 rounded-full bg-emerald-500 flex items-center justify-center text-xs font-bold text-black">
+          <span className="mt-0.5 h-9 w-9 shrink-0 rounded-full bg-accent flex items-center justify-center text-xs font-bold text-accent-ink">
             {channelName.charAt(0).toUpperCase()}
           </span>
         )}
 
         <div className="flex flex-col min-w-0">
-          <h3 className="line-clamp-2 text-sm font-bold leading-snug text-zinc-100 group-hover:text-emerald-400 transition-colors">
+          <h3 className="line-clamp-2 text-sm font-bold leading-snug text-foreground group-hover:text-accent transition-colors">
             {video.title}
           </h3>
-          <p className="mt-1 text-xs text-zinc-400">{channelName}</p>
-          <p className="text-xs text-zinc-500">
+          <p className="mt-1 text-xs text-secondary">{channelName}</p>
+          <p className="text-xs text-muted">
             {formatViews(video.views)} {video.views === 1 ? "view" : "views"}{" "}
             &bull; {uploadedAt}
           </p>
           {aiReason && (
-            <p className="mt-1.5 inline-flex w-fit items-center gap-1 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-medium text-emerald-300">
+            <p className="mt-1.5 inline-flex w-fit items-center gap-1 rounded-full border border-accent/25 bg-accent-soft px-2 py-0.5 text-[10px] font-medium text-accent-soft-fg">
               <SparkleIcon size={11} weight="fill" />
               <span className="line-clamp-1">{aiReason}</span>
             </p>

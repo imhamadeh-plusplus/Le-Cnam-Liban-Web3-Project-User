@@ -41,7 +41,7 @@ export function SearchBar() {
       <button
         type="submit"
         aria-label="Search"
-        className="absolute inset-y-0 left-3.5 flex items-center text-zinc-500 hover:text-zinc-200 transition-colors"
+        className="absolute inset-y-0 left-3.5 flex items-center text-muted hover:text-foreground transition-colors"
       >
         <MagnifyingGlassIcon size={18} weight="bold" />
       </button>
@@ -53,7 +53,7 @@ export function SearchBar() {
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         placeholder="Search videos, channels..."
-        className="w-full rounded-full border border-zinc-800 bg-zinc-900 py-2 pl-11 pr-9 text-sm text-zinc-100 placeholder-zinc-500 outline-none focus:border-emerald-500 focus:bg-black transition-colors"
+        className="w-full rounded-full border border-border-subtle bg-surface py-2 pl-11 pr-9 text-sm text-foreground placeholder-muted outline-none focus:border-accent focus:bg-canvas transition-colors"
       />
 
       {query && (
@@ -61,7 +61,7 @@ export function SearchBar() {
           type="button"
           onClick={handleClear}
           aria-label="Clear search"
-          className="absolute inset-y-0 right-3 flex items-center text-zinc-400 hover:text-white"
+          className="absolute inset-y-0 right-3 flex items-center text-muted hover:text-foreground"
         >
           <XIcon size={15} weight="bold" />
         </button>

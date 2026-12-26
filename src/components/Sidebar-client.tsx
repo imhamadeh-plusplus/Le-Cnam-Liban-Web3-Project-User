@@ -75,8 +75,8 @@ function FullSidebarContent({
                 onClick={onNavigate}
                 className={`flex items-center gap-4 px-4 py-2.5 rounded-full text-[15px] transition-colors ${
                   isActive
-                    ? "font-bold text-white bg-zinc-900"
-                    : "font-medium text-zinc-400 hover:bg-zinc-900/70 hover:text-zinc-100"
+                    ? "font-bold text-foreground bg-surface"
+                    : "font-medium text-muted hover:bg-surface-hover hover:text-foreground"
                 }`}
               >
                 <Icon size={22} weight={isActive ? "fill" : "regular"} />
@@ -86,37 +86,37 @@ function FullSidebarContent({
           })}
         </nav>
 
-        <div className="border-t border-zinc-800/80" />
+        <div className="border-t border-border-subtle" />
 
         <div className="space-y-2">
           <div className="px-4 flex items-center justify-between">
             <Link
               href="/subscriptions"
               onClick={onNavigate}
-              className="text-xs font-semibold uppercase tracking-wider text-zinc-500 hover:text-zinc-300 transition-colors"
+              className="text-xs font-semibold uppercase tracking-wider text-muted hover:text-foreground transition-colors"
             >
               Subscriptions
             </Link>
             {subscriptions.length > 0 && (
-              <span className="text-[11px] text-zinc-600">
+              <span className="text-[11px] text-muted">
                 {subscriptions.length}
               </span>
             )}
           </div>
 
           {!isLoggedIn ? (
-            <p className="px-4 py-1 text-xs text-zinc-500">
+            <p className="px-4 py-1 text-xs text-muted">
               <Link
                 href="/login"
                 onClick={onNavigate}
-                className="text-emerald-400 hover:underline font-medium"
+                className="text-accent hover:underline font-medium"
               >
                 Sign in
               </Link>{" "}
               to see your subscriptions.
             </p>
           ) : subscriptions.length === 0 ? (
-            <p className="px-4 py-1 text-xs text-zinc-500">
+            <p className="px-4 py-1 text-xs text-muted">
               No subscriptions yet.
             </p>
           ) : (
@@ -134,8 +134,8 @@ function FullSidebarContent({
                     onClick={onNavigate}
                     className={`flex items-center justify-between px-4 py-2 rounded-full text-sm transition-colors ${
                       isSubActive
-                        ? "bg-zinc-900 font-semibold text-white"
-                        : "text-zinc-300 hover:bg-zinc-900/70"
+                        ? "bg-surface font-semibold text-foreground"
+                        : "text-secondary hover:bg-surface-hover"
                     }`}
                   >
                     <div className="flex items-center gap-3 min-w-0">
@@ -145,10 +145,10 @@ function FullSidebarContent({
                           alt={sub.name}
                           width={24}
                           height={24}
-                          className="h-6 w-6 rounded-full object-cover shrink-0 border border-zinc-800"
+                          className="h-6 w-6 rounded-full object-cover shrink-0 border border-border-subtle"
                         />
                       ) : (
-                        <span className="h-6 w-6 rounded-full bg-emerald-500 shrink-0 flex items-center justify-center text-[11px] font-bold text-black">
+                        <span className="h-6 w-6 rounded-full bg-accent shrink-0 flex items-center justify-center text-[11px] font-bold text-accent-ink">
                           {sub.name.charAt(0).toUpperCase()}
                         </span>
                       )}
@@ -158,7 +158,7 @@ function FullSidebarContent({
                     {sub.hasNew && (
                       <span
                         title="New video"
-                        className="h-2 w-2 rounded-full bg-emerald-400 shrink-0"
+                        className="h-2 w-2 rounded-full bg-accent shrink-0"
                       />
                     )}
                   </Link>
@@ -168,13 +168,13 @@ function FullSidebarContent({
           )}
         </div>
 
-        <div className="border-t border-zinc-800/80" />
+        <div className="border-t border-border-subtle" />
 
         <div className="space-y-1">
           <Link
             href={channelHref}
             onClick={onNavigate}
-            className="block px-4 text-xs font-semibold uppercase tracking-wider text-zinc-500 hover:text-zinc-300 transition-colors"
+            className="block px-4 text-xs font-semibold uppercase tracking-wider text-muted hover:text-foreground transition-colors"
           >
             You
           </Link>
@@ -190,8 +190,8 @@ function FullSidebarContent({
                 onClick={onNavigate}
                 className={`flex items-center gap-4 px-4 py-2.5 rounded-full text-[15px] transition-colors ${
                   isActive
-                    ? "font-bold text-white bg-zinc-900"
-                    : "font-medium text-zinc-400 hover:bg-zinc-900/70 hover:text-zinc-100"
+                    ? "font-bold text-foreground bg-surface"
+                    : "font-medium text-muted hover:bg-surface-hover hover:text-foreground"
                 }`}
               >
                 <Icon size={22} weight={isActive ? "fill" : "regular"} />
@@ -206,8 +206,8 @@ function FullSidebarContent({
               onClick={onNavigate}
               className={`flex items-center gap-4 px-4 py-2.5 rounded-full text-[15px] transition-colors ${
                 pathname === "/admin"
-                  ? "font-bold text-emerald-300 bg-emerald-500/15 border border-emerald-500/30"
-                  : "font-medium text-emerald-400 hover:bg-emerald-500/10"
+                  ? "font-bold text-accent-soft-fg bg-accent-soft border border-accent/30"
+                  : "font-medium text-accent-soft-fg hover:bg-accent-soft"
               }`}
             >
               <ShieldCheckIcon
@@ -224,7 +224,7 @@ function FullSidebarContent({
         <Link
           href="/upload"
           onClick={onNavigate}
-          className="flex items-center justify-center gap-2 w-full py-3 px-4 rounded-full bg-white text-black font-bold text-sm hover:bg-zinc-200 transition-colors"
+          className="flex items-center justify-center gap-2 w-full py-3 px-4 rounded-full bg-pill-active text-pill-active-fg font-bold text-sm hover:opacity-90 transition-opacity"
         >
           <PlusIcon size={18} weight="bold" />
           <span>Upload Video</span>
@@ -281,15 +281,15 @@ export function SidebarClient({
             type="button"
             aria-label="Close navigation menu"
             onClick={closeDrawer}
-            className="fixed inset-0 bg-black/60 backdrop:blur-md"
+            className="fixed inset-0 bg-black/60 backdrop-blur-md"
           />
-          <aside className="relative z-10 flex h-full w-64 flex-col justify-start gap-4 border-r border-zinc-800 bg-black px-3 py-4 text-zinc-100 overflow-y-auto">
+          <aside className="relative z-10 flex h-full w-64 flex-col justify-start gap-4 border-r border-border-subtle bg-canvas px-3 py-4 text-foreground overflow-y-auto">
             <div className="mb-4 flex items-center gap-3 px-1">
               <button
                 type="button"
                 onClick={toggleSidebar}
                 aria-label="Close sidebar"
-                className="flex h-10 w-10 items-center justify-center rounded-full text-zinc-300 hover:bg-zinc-900 hover:text-white"
+                className="flex h-10 w-10 items-center justify-center rounded-full text-secondary hover:bg-surface-hover hover:text-foreground"
               >
                 <ListIcon size={22} weight="bold" />
               </button>
@@ -320,7 +320,7 @@ export function SidebarClient({
       )}
 
       {isWatchPage || isSettingsPage ? null : isCollapsed ? (
-        <aside className="hidden md:flex w-18 shrink-0 border-r border-zinc-800 bg-black text-zinc-100 h-[calc(100vh-4rem)] sticky top-16 flex-col items-center py-3 gap-1">
+        <aside className="hidden md:flex w-18 shrink-0 border-r border-border-subtle bg-canvas text-foreground h-[calc(100vh-4rem)] sticky top-16 flex-col items-center py-3 gap-1">
           {miniNav.map((item) => {
             const Icon = item.icon;
             const isActive = pathname === item.href;
@@ -331,8 +331,8 @@ export function SidebarClient({
                 href={item.href}
                 className={`flex w-16 flex-col items-center justify-center gap-1 rounded-xl py-3 text-[10px] transition-colors ${
                   isActive
-                    ? "bg-zinc-900 font-semibold text-white"
-                    : "text-zinc-400 hover:bg-zinc-900/70 hover:text-zinc-100"
+                    ? "bg-surface font-semibold text-foreground"
+                    : "text-muted hover:bg-surface-hover hover:text-foreground"
                 }`}
               >
                 <Icon size={22} weight={isActive ? "fill" : "regular"} />
@@ -346,8 +346,8 @@ export function SidebarClient({
               href="/admin"
               className={`flex w-16 flex-col items-center justify-center gap-1 rounded-xl py-3 text-[10px] transition-colors ${
                 pathname === "/admin"
-                  ? "bg-emerald-500/15 font-semibold text-emerald-300"
-                  : "text-emerald-400 hover:bg-emerald-500/10"
+                  ? "bg-accent-soft font-semibold text-accent-soft-fg"
+                  : "text-accent-soft-fg hover:bg-accent-soft"
               }`}
             >
               <ShieldCheckIcon
@@ -359,7 +359,7 @@ export function SidebarClient({
           )}
         </aside>
       ) : (
-        <aside className="hidden md:flex w-64 shrink-0 border-r border-zinc-800 bg-black text-zinc-100 h-[calc(100vh-4rem)] sticky top-16 flex-col justify-start gap-6 px-3 py-4 overflow-y-auto [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-track]:bg-zinc-950 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-zinc-700 hover:[&::-webkit-scrollbar-thumb]:bg-zinc-600">
+        <aside className="hidden md:flex w-64 shrink-0 border-r border-border-subtle bg-canvas text-foreground h-[calc(100vh-4rem)] sticky top-16 flex-col justify-start gap-6 px-3 py-4 overflow-y-auto [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-track]:bg-canvas [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-border-strong hover:[&::-webkit-scrollbar-thumb]:bg-muted">
           <FullSidebarContent
             pathname={pathname}
             channelHref={channelHref}

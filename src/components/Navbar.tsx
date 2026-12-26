@@ -33,7 +33,7 @@ async function NavbarAuth() {
         />
         <Link
           href="/upload"
-          className="flex items-center gap-1.5 rounded-full bg-emerald-500 px-3.5 py-1.5 text-xs font-bold text-black hover:bg-emerald-400 transition-colors"
+          className="flex items-center gap-1.5 rounded-full bg-accent px-3.5 py-1.5 text-xs font-bold text-accent-ink hover:bg-accent-hover transition-colors"
         >
           <PlusIcon size={14} weight="bold" />
           <span>Upload</span>
@@ -47,13 +47,13 @@ async function NavbarAuth() {
     <div className="flex items-center gap-2.5 shrink-0">
       <Link
         href="/login"
-        className="rounded-full border border-zinc-700 px-4 py-1.5 text-sm font-semibold text-zinc-100 hover:bg-zinc-900 transition-colors"
+        className="rounded-full border border-border-strong px-4 py-1.5 text-sm font-semibold text-foreground hover:bg-surface-hover transition-colors"
       >
         Log In
       </Link>
       <Link
         href="/signup"
-        className="rounded-full bg-white px-4 py-1.5 text-sm font-bold text-black hover:bg-zinc-200 transition-colors"
+        className="rounded-full bg-pill-active px-4 py-1.5 text-sm font-bold text-pill-active-fg hover:opacity-90 transition-opacity"
       >
         Sign Up
       </Link>
@@ -63,13 +63,13 @@ async function NavbarAuth() {
 
 export function Navbar() {
   return (
-    <header className="sticky top-0 z-40 flex h-16 w-full items-center justify-between gap-4 border-b border-zinc-800 bg-black/90 px-4 backdrop-blur-md">
+    <header className="sticky top-0 z-40 flex h-16 w-full items-center justify-between gap-4 border-b border-border-subtle bg-canvas/90 px-4 backdrop-blur-md">
       <NavbarLeft />
 
       <div className="flex-1 max-w-xl mx-auto">
         <Suspense
           fallback={
-            <div className="h-9.5 w-full rounded-full border border-zinc-800 bg-zinc-900" />
+            <div className="h-9.5 w-full rounded-full border border-border-subtle bg-surface" />
           }
         >
           <SearchBar />
@@ -78,7 +78,7 @@ export function Navbar() {
 
       <Suspense
         fallback={
-          <div className="h-8 w-24 animate-pulse rounded-full bg-zinc-900" />
+          <div className="h-8 w-24 animate-pulse rounded-full bg-surface" />
         }
       >
         <NavbarAuth />

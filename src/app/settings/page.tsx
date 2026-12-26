@@ -13,7 +13,7 @@ export default async function SettingsPage() {
   }
 
   return (
-    <main className="flex-1 bg-black">
+    <main className="flex-1 bg-canvas">
       <SettingsClient />
     </main>
   );

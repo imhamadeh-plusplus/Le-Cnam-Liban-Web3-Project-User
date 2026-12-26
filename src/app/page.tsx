@@ -81,15 +81,15 @@ async function HomeFeed({ searchParams }: HomePageProps) {
 
   return (
     <>
-      <div className="border-b border-zinc-800 bg-black px-6 py-3 space-y-3">
+      <div className="space-y-3 border-b border-border-subtle bg-canvas px-6 py-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <Link
               href={buildHref({ sort: "recommended" })}
               className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
                 activeSort === "recommended"
-                  ? "bg-white text-black"
-                  : "border border-zinc-800 bg-zinc-900 text-zinc-300 hover:border-zinc-600"
+                  ? "bg-pill-active text-pill-active-fg"
+                  : "border border-border-subtle bg-surface text-secondary hover:border-border-strong"
               }`}
             >
               <SparkleIcon size={13} weight="fill" />
@@ -100,8 +100,8 @@ async function HomeFeed({ searchParams }: HomePageProps) {
               href={buildHref({ sort: "latest" })}
               className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
                 activeSort === "latest"
-                  ? "bg-white text-black"
-                  : "border border-zinc-800 bg-zinc-900 text-zinc-300 hover:border-zinc-600"
+                  ? "bg-pill-active text-pill-active-fg"
+                  : "border border-border-subtle bg-surface text-secondary hover:border-border-strong"
               }`}
             >
               Latest
@@ -111,8 +111,8 @@ async function HomeFeed({ searchParams }: HomePageProps) {
               href={buildHref({ sort: "trending" })}
               className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
                 activeSort === "trending"
-                  ? "bg-white text-black"
-                  : "border border-zinc-800 bg-zinc-900 text-zinc-300 hover:border-zinc-600"
+                  ? "bg-pill-active text-pill-active-fg"
+                  : "border border-border-subtle bg-surface text-secondary hover:border-border-strong"
               }`}
             >
               Trending
@@ -122,7 +122,7 @@ async function HomeFeed({ searchParams }: HomePageProps) {
           <div className="flex items-center gap-2.5">
             {activeSort === "recommended" && session?.user && (
               <>
-                <span className="hidden text-[11px] text-zinc-400 sm:inline">
+                <span className="hidden text-[11px] text-muted sm:inline">
                   {aiSource === "gemini" || aiSource === "cached-gemini"
                     ? "Ranked by Gemini AI"
                     : "Personalized Feed"}
@@ -132,7 +132,7 @@ async function HomeFeed({ searchParams }: HomePageProps) {
             )}
             <Link
               href={session?.user ? "/upload" : "/login"}
-              className="rounded-full bg-emerald-500 px-4 py-1.5 text-xs font-bold text-black transition hover:bg-emerald-400"
+              className="rounded-full bg-accent px-4 py-1.5 text-xs font-bold text-accent-ink transition hover:bg-accent-hover"
             >
               {session?.user ? "+ Upload Video" : "Sign in to upload"}
             </Link>
@@ -148,8 +148,8 @@ async function HomeFeed({ searchParams }: HomePageProps) {
                 href={buildHref({ category: cat, tag: "" })}
                 className={
                   isSelected
-                    ? "shrink-0 rounded-full border border-emerald-500 bg-emerald-500/15 px-3.5 py-1 text-xs font-semibold text-emerald-300"
-                    : "shrink-0 rounded-full border border-zinc-800 bg-zinc-900 px-3.5 py-1 text-xs font-medium text-zinc-300 transition hover:border-zinc-600 hover:text-white"
+                    ? "shrink-0 rounded-full border border-accent bg-accent-soft px-3.5 py-1 text-xs font-semibold text-accent-soft-fg"
+                    : "shrink-0 rounded-full border border-border-subtle bg-surface px-3.5 py-1 text-xs font-medium text-secondary transition hover:border-border-strong hover:text-foreground"
                 }
               >
                 {cat}
@@ -159,14 +159,14 @@ async function HomeFeed({ searchParams }: HomePageProps) {
         </div>
 
         {activeTag && (
-          <div className="flex items-center gap-2 text-xs text-zinc-400">
+          <div className="flex items-center gap-2 text-xs text-muted">
             <span>
               Filtering by tag{" "}
-              <strong className="text-emerald-400">#{activeTag}</strong>
+              <strong className="text-accent-soft-fg">#{activeTag}</strong>
             </span>
             <Link
               href={buildHref({ tag: "" })}
-              className="rounded-full border border-zinc-700 px-2 py-0.5 text-[11px] text-zinc-300 hover:text-white"
+              className="rounded-full border border-border-strong px-2 py-0.5 text-[11px] text-secondary hover:text-foreground"
             >
               Clear tag
             </Link>
@@ -176,17 +176,17 @@ async function HomeFeed({ searchParams }: HomePageProps) {
 
       <main className="flex-1 p-6">
         {feedItems.length === 0 ? (
-          <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-zinc-800 py-20 text-center">
-            <p className="text-base font-semibold text-zinc-300">
+          <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border-subtle py-20 text-center">
+            <p className="text-base font-semibold text-secondary">
               No videos match this filter yet
             </p>
-            <p className="mt-1 text-xs text-zinc-500">
+            <p className="mt-1 text-xs text-muted">
               Try switching categories or uploading a new video.
             </p>
             {activeCategory !== "All" && (
               <Link
                 href="/"
-                className="mt-4 rounded-full border border-zinc-700 px-4 py-1.5 text-xs font-semibold text-zinc-200 hover:bg-zinc-900"
+                className="mt-4 rounded-full border border-border-strong px-4 py-1.5 text-xs font-semibold text-foreground hover:bg-surface"
               >
                 Reset filters
               </Link>
@@ -213,7 +213,7 @@ export default function Home({ searchParams }: HomePageProps) {
   return (
     <Suspense
       fallback={
-        <div className="p-6 text-sm text-zinc-400">
+        <div className="p-6 text-sm text-muted">
           Loading personalized feed...
         </div>
       }
