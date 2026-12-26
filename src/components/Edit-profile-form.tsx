@@ -120,7 +120,7 @@ export function EditProfileForm({
               </button>
             </div>
 
-            {/* Two Tabs */}
+            {/* Two Tabs for the Name, Banner*/}
             <div className="mb-5 flex gap-2 border-b border-zinc-800">
               <button
                 type="button"

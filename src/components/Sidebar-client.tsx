@@ -220,7 +220,7 @@ function FullSidebarContent({
         </div>
       </div>
 
-      <div className="pt-4">
+      <div className="pt-2 mt-2">
         <Link
           href="/upload"
           onClick={onNavigate}
@@ -245,6 +245,7 @@ export function SidebarClient({
     isCollapsed,
     isDrawerOpen,
     isWatchPage,
+    isSettingsPage,
     isAuthPage,
     closeDrawer,
     toggleSidebar,
@@ -280,9 +281,9 @@ export function SidebarClient({
             type="button"
             aria-label="Close navigation menu"
             onClick={closeDrawer}
-            className="fixed inset-0 bg-black/70 backdrop-blur-xs"
+            className="fixed inset-0 bg-black/60 backdrop:blur-md"
           />
-          <aside className="relative z-10 flex h-full w-64 flex-col justify-between border-r border-zinc-800 bg-black px-3 py-4 text-zinc-100 overflow-y-auto">
+          <aside className="relative z-10 flex h-full w-64 flex-col justify-start gap-4 border-r border-zinc-800 bg-black px-3 py-4 text-zinc-100 overflow-y-auto">
             <div className="mb-4 flex items-center gap-3 px-1">
               <button
                 type="button"
@@ -318,7 +319,7 @@ export function SidebarClient({
         </div>
       )}
 
-      {isWatchPage ? null : isCollapsed ? (
+      {isWatchPage || isSettingsPage ? null : isCollapsed ? (
         <aside className="hidden md:flex w-18 shrink-0 border-r border-zinc-800 bg-black text-zinc-100 h-[calc(100vh-4rem)] sticky top-16 flex-col items-center py-3 gap-1">
           {miniNav.map((item) => {
             const Icon = item.icon;
@@ -358,7 +359,7 @@ export function SidebarClient({
           )}
         </aside>
       ) : (
-        <aside className="hidden md:flex w-64 shrink-0 border-r border-zinc-800 bg-black text-zinc-100 h-[calc(100vh-4rem)] sticky top-16 flex-col justify-between px-3 py-4 overflow-y-auto [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-track]:bg-zinc-950 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-zinc-700 hover:[&::-webkit-scrollbar-thumb]:bg-zinc-600">
+        <aside className="hidden md:flex w-64 shrink-0 border-r border-zinc-800 bg-black text-zinc-100 h-[calc(100vh-4rem)] sticky top-16 flex-col justify-start gap-6 px-3 py-4 overflow-y-auto [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-track]:bg-zinc-950 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-zinc-700 hover:[&::-webkit-scrollbar-thumb]:bg-zinc-600">
           <FullSidebarContent
             pathname={pathname}
             channelHref={channelHref}

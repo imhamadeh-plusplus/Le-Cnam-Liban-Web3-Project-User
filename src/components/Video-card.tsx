@@ -1,6 +1,10 @@
+/** biome-ignore-all lint/style/noNonNullAssertion: <ignoring extension> */
+"use client";
+
 import { PlayIcon, SparkleIcon } from "@phosphor-icons/react/dist/ssr";
 import Image from "next/image";
 import Link from "next/link";
+import { useState } from "react";
 import type { Prisma } from "@/generated/prisma/client";
 import { formatViews } from "@/lib/categories";
 import type { PUBLIC_USER_SELECT } from "@/lib/validation";
@@ -12,10 +16,15 @@ export type VideoWithUser = Prisma.VideoGetPayload<{
 export function VideoCard({
   video,
   aiReason,
+  priority = false,
 }: {
   video: VideoWithUser;
   aiReason?: string;
+  priority?: boolean;
 }) {
+  const [thumbFailed, setThumbFailed] = useState(false);
+  const [avatarFailed, setAvatarFailed] = useState(false);
+
   const channelName = video.user.name;
   const uploadedAt = new Date(video.createdAt).toLocaleDateString("en-US", {
     month: "short",
@@ -23,16 +32,20 @@ export function VideoCard({
     year: "numeric",
   });
 
+  const showThumbImage = Boolean(video.thumbnailUrl) && !thumbFailed;
+
   return (
     <Link href={`/watch/${video.id}`} className="group flex flex-col gap-3">
       <div className="relative aspect-video w-full overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900 flex items-center justify-center transition-colors group-hover:border-zinc-600">
-        {video.thumbnailUrl ? (
+        {showThumbImage ? (
           <Image
-            src={video.thumbnailUrl}
+            src={video.thumbnailUrl!}
             alt={video.title}
             fill
+            priority={priority}
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
             className="object-cover"
+            onError={() => setThumbFailed(true)}
           />
         ) : (
           <video
@@ -53,13 +66,14 @@ export function VideoCard({
       </div>
 
       <div className="flex items-start gap-3 min-w-0">
-        {video.user.image ? (
+        {video.user.image && !avatarFailed ? (
           <Image
             src={video.user.image}
             alt={channelName}
             width={36}
             height={36}
             className="mt-0.5 h-9 w-9 shrink-0 rounded-full border border-zinc-800 object-cover"
+            onError={() => setAvatarFailed(true)}
           />
         ) : (
           <span className="mt-0.5 h-9 w-9 shrink-0 rounded-full bg-emerald-500 flex items-center justify-center text-xs font-bold text-black">

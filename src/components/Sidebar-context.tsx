@@ -16,6 +16,7 @@ interface SidebarContextValue {
   isCollapsed: boolean;
   isDrawerOpen: boolean;
   isWatchPage: boolean;
+  isSettingsPage: boolean;
   isAuthPage: boolean;
   toggleSidebar: () => void;
   closeDrawer: () => void;
@@ -26,6 +27,7 @@ const SidebarContext = createContext<SidebarContextValue>({
   isCollapsed: false,
   isDrawerOpen: false,
   isWatchPage: false,
+  isSettingsPage: false,
   isAuthPage: false,
   toggleSidebar: () => {},
   closeDrawer: () => {},
@@ -51,6 +53,7 @@ export function SidebarProvider({ children }: { children: ReactNode }) {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
   const isWatchPage = pathname.startsWith("/watch");
+  const isSettingsPage = pathname.startsWith("/settings");
   const isAuthPage = pathname === "/login" || pathname === "/signup";
 
   const handlePathChange = useCallback((nextPath: string) => {
@@ -60,12 +63,12 @@ export function SidebarProvider({ children }: { children: ReactNode }) {
 
   const toggleSidebar = useCallback(() => {
     const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
-    if (isWatchPage || isMobile) {
+    if (isWatchPage || isSettingsPage || isMobile) {
       setIsDrawerOpen((prev) => !prev);
     } else {
       setIsCollapsed((prev) => !prev);
     }
-  }, [isWatchPage]);
+  }, [isWatchPage, isSettingsPage]);
 
   const closeDrawer = useCallback(() => setIsDrawerOpen(false), []);
 
@@ -76,6 +79,7 @@ export function SidebarProvider({ children }: { children: ReactNode }) {
         isCollapsed,
         isDrawerOpen,
         isWatchPage,
+        isSettingsPage,
         isAuthPage,
         toggleSidebar,
         closeDrawer,

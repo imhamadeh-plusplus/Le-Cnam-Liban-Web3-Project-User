@@ -74,7 +74,6 @@ async function HandleChannelContent({
 
   return (
     <main className="flex-1">
-      {/* Clean Display Banner */}
       <div className="relative h-44 w-full overflow-hidden bg-zinc-900 sm:h-52">
         {profileUser.banner ? (
           <img
@@ -90,7 +89,6 @@ async function HandleChannelContent({
       <div className="mx-auto max-w-6xl border-b border-zinc-800 px-6 pb-6">
         <div className="flex flex-col gap-4 pt-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
-            {/* Clean Display Avatar */}
             <div className="relative z-10 -mt-16 h-24 w-24 shrink-0 overflow-hidden rounded-full border-4 border-black bg-emerald-500 sm:h-28 sm:w-28">
               {profileUser.image ? (
                 <img
