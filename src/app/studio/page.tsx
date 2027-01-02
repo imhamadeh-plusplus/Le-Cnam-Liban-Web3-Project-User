@@ -14,14 +14,18 @@ async function StudioContent() {
   if (!session?.user) {
     redirect("/login");
   }
+  const isAdmin =
+    (session.user as { role?: string }).role?.toLowerCase() === "admin";
+  const videoWhere = isAdmin ? undefined : { userId: session.user.id };
 
   const [myVideos, totalVideos] = await Promise.all([
     prisma.video.findMany({
-      where: { userId: session.user.id },
+      where: videoWhere,
       orderBy: { createdAt: "desc" },
       take: 100,
       select: {
         id: true,
+        userId: true,
         title: true,
         description: true,
         thumbnailUrl: true,
@@ -32,7 +36,7 @@ async function StudioContent() {
       },
     }),
     prisma.video.count({
-      where: { userId: session.user.id },
+      where: videoWhere,
     }),
   ]);
 
